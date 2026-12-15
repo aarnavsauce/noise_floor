@@ -125,6 +125,10 @@ func _on_respawn_pressed() -> void:
 	death_screen.visible = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	get_tree().paused = false
+	
+	var blackboard := get_tree().current_scene.find_child("SquadAlpha", true, false) as SquadBlackboard
+	if blackboard:
+		blackboard.primary_engager = null
 
 func _on_restart_pressed() -> void:
 	# Unpause first before reloading the entire zone
