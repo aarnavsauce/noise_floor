@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://dr3a1mcvi7kxc"]
+
+[ext_resource type="Script" uid="uid://vqgy0hegf2j4" path="res://weapons/bullet.gd" id="1_fc8e7"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_dqcar"]
+size = Vector3(0.03, 0.03, 0.25)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fc8e7"]
+albedo_color = Color(1, 0.7870455, 0.253712, 1)
+
+[node name="Bullet" type="Node3D" unique_id=1714152058]
+script = ExtResource("1_fc8e7")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=436722]
+mesh = SubResource("BoxMesh_dqcar")
+surface_material_override/0 = SubResource("StandardMaterial3D_fc8e7")
