@@ -26,6 +26,7 @@ enum State { PATROL, ENGAGE_COVER, PEEK_AND_FIRE, FLANK }
 @onready var health: HealthComponent = $HealthComponent
 @onready var muzzle: Marker3D = $MuzzlePoint
 @onready var visual_mesh: MeshInstance3D = $VisualMesh
+@onready var head_mesh: MeshInstance3D = $VisualMesh/HeadMesh
 
 var current_state: State = State.PATROL
 var current_cover: CoverNode = null
@@ -354,7 +355,8 @@ func _fire_at(target_pos: Vector3) -> void:
 
 func _set_crouch_visual(crouched: bool) -> void:
 	visual_mesh.scale.y = 0.65 if crouched else 1.0
-	visual_mesh.position.y = 0.58 if crouched else 0.9
+	visual_mesh.position.y = (0.69 * 0.65) if crouched else 0.69
+	$HeadHitbox.position.y = -0.55 if crouched else 0.0
 
 func _on_damaged(_current: float, _maximum: float) -> void:
 	if blackboard and _player:
