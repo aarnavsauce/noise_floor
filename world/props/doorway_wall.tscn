@@ -1,0 +1,64 @@
+[gd_scene format=3 uid="uid://dnabm3n66n86t"]
+
+[ext_resource type="Material" uid="uid://cvu6cbgws8d7a" path="res://world/shaders/grey_shader_doorway.tres" id="1_mtyhn"]
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="1_wot54"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_mtyhn"]
+size = Vector3(1.3, 2.3, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xnpkl"]
+size = Vector3(4, 0.9, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_m5v1a"]
+size = Vector3(1.3, 2.3, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_11gc7"]
+size = Vector3(1.3, 2.3, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_dsvda"]
+size = Vector3(4, 0.9, 0.5)
+
+[node name="DoorwayWall" type="StaticBody3D" unique_id=1428441750]
+
+[node name="LeftJamb" type="MeshInstance3D" parent="." unique_id=461817861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.15, 0)
+mesh = SubResource("BoxMesh_mtyhn")
+surface_material_override/0 = ExtResource("1_mtyhn")
+
+[node name="RightJamb" type="MeshInstance3D" parent="." unique_id=1720922253]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.15, 0)
+mesh = SubResource("BoxMesh_mtyhn")
+surface_material_override/0 = ExtResource("1_mtyhn")
+
+[node name="TopLintel" type="MeshInstance3D" parent="." unique_id=1672792735]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+mesh = SubResource("BoxMesh_xnpkl")
+surface_material_override/0 = ExtResource("1_mtyhn")
+
+[node name="LeftJambCollision" type="CollisionShape3D" parent="." unique_id=822734489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.35, 1.15, 0)
+shape = SubResource("BoxShape3D_m5v1a")
+
+[node name="RightJambCollision" type="CollisionShape3D" parent="." unique_id=2146503914]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.15, 0)
+shape = SubResource("BoxShape3D_11gc7")
+
+[node name="TopLintelCollision" type="CollisionShape3D" parent="." unique_id=542126754]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.75, 0)
+shape = SubResource("BoxShape3D_dsvda")
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("1_wot54")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0, 1.05)
+is_crouch_cover = false
+
+[node name="CoverNode4" parent="." unique_id=596609922 instance=ExtResource("1_wot54")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 0, -1.05)
+is_crouch_cover = false
+
+[node name="CoverNode2" parent="." unique_id=1013751989 instance=ExtResource("1_wot54")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, 1.05)
+is_crouch_cover = false
+
+[node name="CoverNode3" parent="." unique_id=2075410745 instance=ExtResource("1_wot54")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.15, 0, -1.05)
+is_crouch_cover = false

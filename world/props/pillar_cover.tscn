@@ -1,0 +1,35 @@
+[gd_scene format=3 uid="uid://b3icpbsrqda4p"]
+
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="1_vqhks"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_0xcvd"]
+size = Vector3(1.2, 3.2, 1.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vqhks"]
+size = Vector3(1.2, 3.2, 1.2)
+
+[node name="PillarCover" type="StaticBody3D" unique_id=632409045]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1357673782]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("BoxMesh_0xcvd")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1664134358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_vqhks")
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("1_vqhks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.4)
+is_crouch_cover = false
+
+[node name="CoverNode2" parent="." unique_id=1081706393 instance=ExtResource("1_vqhks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.4)
+is_crouch_cover = false
+
+[node name="CoverNode3" parent="." unique_id=232167511 instance=ExtResource("1_vqhks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 0)
+is_crouch_cover = false
+
+[node name="CoverNode4" parent="." unique_id=884361543 instance=ExtResource("1_vqhks")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0)
+is_crouch_cover = false
