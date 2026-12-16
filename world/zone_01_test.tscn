@@ -86,12 +86,11 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 5.84
 [node name="WallSegment4" parent="NavigationRegion3D/LevelGeometry" unique_id=507357053 instance=ExtResource("1_bcf4f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0, 3.0573459)
 
-[node name="CoverPoints" type="Node3D" parent="." unique_id=407139799]
-
 [node name="EnemySquad" type="Node3D" parent="." unique_id=1478662260]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1169234881]
 transform = Transform3D(0.81915206, -0.4055798, 0.40557975, 0, 0.70710677, 0.7071068, -0.57357645, -0.579228, 0.5792279, 0, 103.304504, 0)
+light_color = Color(1, 0.9790011, 0.8948936, 1)
 shadow_enabled = true
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1058423321]
