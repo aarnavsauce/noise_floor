@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dqjqtueuqh8fs"]
+
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="1_d6ks1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_harsi"]
+size = Vector3(2.4, 1, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_108xg"]
+albedo_color = Color(0.4862745, 0.3882353, 0.20392157, 1)
+texture_filter = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_vhl24"]
+size = Vector3(2.4, 1, 0.5)
+
+[node name="BarrierLow" type="StaticBody3D" unique_id=555231733]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2017796534]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+mesh = SubResource("BoxMesh_harsi")
+surface_material_override/0 = SubResource("StandardMaterial3D_108xg")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=179453360]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+shape = SubResource("BoxShape3D_vhl24")
+
+[node name="CoverFront" parent="." unique_id=1650325810 instance=ExtResource("1_d6ks1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.05)
+
+[node name="CoverBack" parent="." unique_id=1910258316 instance=ExtResource("1_d6ks1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.05)

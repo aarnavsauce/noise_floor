@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://c3e8788lsdx0g"]
+
+[ext_resource type="Script" uid="uid://cg0uaj6i7k1lq" path="res://ai/cover_node.gd" id="1_c185t"]
+
+[node name="CoverNode" type="Marker3D" unique_id=1650325810]
+script = ExtResource("1_c185t")

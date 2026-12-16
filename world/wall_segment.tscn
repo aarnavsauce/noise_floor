@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://bran2ii4kpwm3"]
+
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="1_15yy1"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_lvluk"]
+size = Vector3(4, 3.2, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_lvluk"]
+albedo_color = Color(0.3529412, 0.3647059, 0.34509805, 1)
+roughness = 0.9
+texture_filter = 0
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15yy1"]
+size = Vector3(4, 3.2, 0.5)
+
+[node name="WallSegment" type="StaticBody3D" unique_id=2131564354]
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=508441198]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+mesh = SubResource("BoxMesh_lvluk")
+surface_material_override/0 = SubResource("StandardMaterial3D_lvluk")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1748590236]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+shape = SubResource("BoxShape3D_15yy1")
+
+[node name="CoverFrontLeft" parent="." unique_id=1650325810 instance=ExtResource("1_15yy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, 1.05)
+is_crouch_cover = false
+
+[node name="CoverFrontRight" parent="." unique_id=1652458435 instance=ExtResource("1_15yy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0, 1.05)
+is_crouch_cover = false
+
+[node name="CoverBackLeft" parent="." unique_id=84071243 instance=ExtResource("1_15yy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.55, 0, -1.05)
+is_crouch_cover = false
+
+[node name="CoverBackRight" parent="." unique_id=810681485 instance=ExtResource("1_15yy1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 0, -1.05)
+is_crouch_cover = false
