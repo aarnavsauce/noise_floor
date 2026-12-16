@@ -6,6 +6,8 @@ extends Node
 @export var camera: Camera3D
 @export var muzzle_point: Marker3D
 
+@onready var weapon_audio: AudioStreamPlayer = $WeaponAudio
+
 var current_ammo: int
 var _fire_timer: float = 0.0
 var _is_reloading: bool = false
@@ -56,6 +58,8 @@ func _shoot() -> void:
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.x, randf_range(-spread_rad, spread_rad))
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.y, randf_range(-spread_rad, spread_rad))
 
+	_play_sfx(weapon_data.sfx_fire, 0.05)
+
 	var bullet := bullet_scene.instantiate() as Bullet
 	get_tree().current_scene.add_child(bullet)
 	bullet.setup(
@@ -71,6 +75,14 @@ func _shoot() -> void:
 
 func _start_reload() -> void:
 	_is_reloading = true
+	_play_sfx(weapon_data.sfx_reload, 0.03)
 	await get_tree().create_timer(weapon_data.reload_time).timeout
 	current_ammo = weapon_data.magazine_size
 	_is_reloading = false
+
+func _play_sfx(stream: AudioStream, pitch_jitter: float = 0.05) -> void:
+	if not weapon_audio or not stream:
+		return
+	weapon_audio.stream = stream
+	weapon_audio.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+	weapon_audio.play()

@@ -1,6 +1,8 @@
 class_name Bullet
 extends Node3D
 
+@export var sfx_impact: AudioStream
+
 var velocity: Vector3 = Vector3.ZERO
 var damage: float = 35.0
 var gravity_scale: float = 1.0
@@ -41,9 +43,22 @@ func _physics_process(delta: float) -> void:
 		var collider = hit.collider
 		if collider is HitboxComponent:
 			collider.apply_hit(damage)
+		_spawn_impact_sound(hit.position)
 		queue_free()
 		return
 
 	global_position = next_pos
 	if velocity.length_squared() > 0.001:
 		look_at(global_position + velocity, Vector3.UP)
+		
+func _spawn_impact_sound(pos: Vector3) -> void:
+	if not sfx_impact:
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.stream = sfx_impact
+	p.max_distance = 30.0
+	p.pitch_scale = randf_range(0.9, 1.1)
+	get_tree().current_scene.add_child(p)
+	p.global_position = pos
+	p.finished.connect(p.queue_free)
+	p.play()

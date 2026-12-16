@@ -26,6 +26,14 @@ extends CharacterBody3D
 @onready var respawn_button: Button = $HUD/DeathScreen/VBoxContainer/RespawnButton
 @onready var restart_button: Button = $HUD/DeathScreen/VBoxContainer/RestartButton
 
+@export_group("Audio")
+@export var sfx_footstep: AudioStream
+@export var sfx_hurt: AudioStream
+
+@onready var player_audio: AudioStreamPlayer = $PlayerAudio
+
+var _last_health: float = 100.0
+
 var _spawn_transform: Transform3D
 
 var _capsule: CapsuleShape3D
@@ -46,6 +54,7 @@ func _ready() -> void:
 	restart_button.pressed.connect(_on_restart_pressed)
 
 	death_screen.visible = false
+	_last_health = health.max_health
 	_on_health_changed(health.current_health, health.max_health)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -106,18 +115,29 @@ func _physics_process(delta: float) -> void:
 	lean_pivot.position.x = lerpf(lean_pivot.position.x, allowed_offset, lean_speed * delta)
 	lean_pivot.rotation.z = lerpf(lean_pivot.rotation.z, -lean_input * deg_to_rad(lean_angle_deg), lean_speed * delta)
 	
-# 5. Footstep noise broadcast (crouching is completely silent)
+# 5. Footstep audio & AI noise broadcast
 	if _footstep_noise_timer > 0.0:
 		_footstep_noise_timer -= delta
 
 	var horiz_speed := Vector2(velocity.x, velocity.z).length()
-	if is_on_floor() and horiz_speed > 1.0 and not is_crouching and _footstep_noise_timer <= 0.0:
-		var noise_radius := 7.5 if wants_sprint else 2.5
-		emit_noise(noise_radius)
-		_footstep_noise_timer = 0.4	
+	if is_on_floor() and horiz_speed > 1.0 and _footstep_noise_timer <= 0.0:
+		# Play local footstep audio (softer while crouched, punchier while sprinting)
+		var step_vol := -10.0 if is_crouching else (0.0 if wants_sprint else -4.0)
+		_play_player_sfx(sfx_footstep, 0.08, step_vol)
+
+		# Only alert nearby enemies when upright (crouching stays silent to AI)
+		if not is_crouching:
+			var noise_radius := 7.5 if wants_sprint else 2.5
+			emit_noise(noise_radius)
+
+		_footstep_noise_timer = 0.32 if wants_sprint else (0.55 if is_crouching else 0.42)
 	
 # health functions
 func _on_health_changed(current: float, _maximum: float) -> void:
+	if current < _last_health and current > 0.0:
+		_play_player_sfx(sfx_hurt, 0.06, 0.0)
+	_last_health = current
+
 	if health_label:
 		health_label.text = "HP: %d" % int(ceilf(current))
 
@@ -146,6 +166,15 @@ func emit_noise(radius: float) -> void:
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
 		if enemy is EnemyBot and enemy.global_position.distance_to(global_position) <= radius:
 			enemy.hear_sound(global_position)
+
+# play player sfx
+func _play_player_sfx(stream: AudioStream, pitch_jitter: float = 0.08, volume_db: float = 0.0) -> void:
+	if not player_audio or not stream:
+		return
+	player_audio.stream = stream
+	player_audio.volume_db = volume_db
+	player_audio.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+	player_audio.play()
 
 func _on_restart_pressed() -> void:
 	# Unpause first before reloading the entire zone

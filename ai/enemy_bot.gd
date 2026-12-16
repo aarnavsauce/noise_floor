@@ -17,6 +17,13 @@ enum State { PATROL, INVESTIGATE, ENGAGE_COVER, PEEK_AND_FIRE, RELOAD_COVER, AMB
 @export var mag_size: int = 12
 @export var reload_time: float = 2.1
 
+@export_group("Audio")
+@export var sfx_fire: AudioStream
+@export var sfx_alert: AudioStream
+@export var sfx_reload: AudioStream
+@export var sfx_hurt: AudioStream
+@export var sfx_death: AudioStream
+
 var _ammo_in_mag: int = 12
 var _investigate_pos: Vector3 = Vector3.ZERO
 
@@ -32,6 +39,9 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 @onready var muzzle: Marker3D = $MuzzlePoint
 @onready var visual_mesh: MeshInstance3D = $VisualMesh
 @onready var head_mesh: MeshInstance3D = $VisualMesh/HeadMesh
+
+@onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
+@onready var weapon_player: AudioStreamPlayer3D = $WeaponPlayer
 
 var current_state: State = State.PATROL
 var current_cover: CoverNode = null
@@ -87,6 +97,15 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_physics_frames() % 60 == 0:
 			print(name, " | state=", State.keys()[current_state], " | pos=", global_position, " | vel=", velocity, " | floor=", is_on_floor())
 	move_and_slide()
+	
+	
+# sound function
+func _play_3d(player: AudioStreamPlayer3D, stream: AudioStream, pitch_jitter: float = 0.08) -> void:
+	if not player or not stream:
+		return
+	player.stream = stream
+	player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+	player.play()
 
 # --- VISION & AWARENESS ---
 func _update_vision() -> void:
@@ -321,9 +340,17 @@ func _state_flank(delta: float) -> void:
 # --- HELPERS ---
 func _enter_state(new_state: State) -> void:
 	print(name, " -> STATE: ", State.keys()[new_state], " | cover: ", current_cover.name if current_cover else "NONE")
+	var prev_state := current_state
 	current_state = new_state
 	_state_timer = 0.0
 	_is_peeking = false
+
+	# Audio cues on state transition
+	if (prev_state == State.PATROL or prev_state == State.INVESTIGATE) and (new_state == State.ENGAGE_COVER or new_state == State.PEEK_AND_FIRE):
+		_play_3d(voice_player, sfx_alert, 0.06)
+	elif new_state == State.RELOAD_COVER:
+		_play_3d(voice_player, sfx_reload, 0.06)
+
 	if new_state == State.FLANK and current_cover:
 		current_cover.release(self)
 		current_cover = null
@@ -404,6 +431,7 @@ func _fire_at(target_pos: Vector3) -> void:
 	get_tree().current_scene.add_child(bullet)
 	bullet.setup(muzzle.global_position, aim_dir * bullet_speed, bullet_damage, 1.0, self)
 # Inside _fire_at(), after spawning the bullet:
+	_play_3d(weapon_player, sfx_fire, 0.06)
 	_ammo_in_mag -= 1
 	if _ammo_in_mag <= 0 and not _is_desperate():
 		if blackboard and blackboard.primary_engager == self:
@@ -428,11 +456,14 @@ func _state_reload_cover(delta: float) -> void:
 		_enter_state(State.PEEK_AND_FIRE)
 
 func _set_crouch_visual(crouched: bool) -> void:
-	visual_mesh.scale.y = 0.65 if crouched else 1.0
-	visual_mesh.position.y = (0.69 * 0.65) if crouched else 0.69
+	var crouch_scale := 0.65 if crouched else 1.0
+	visual_mesh.scale.y = crouch_scale
+	visual_mesh.position.y = 0.69 * crouch_scale
+	head_mesh.scale.y = 1.0 / crouch_scale
 	$HeadHitbox.position.y = -0.55 if crouched else 0.0
 
 func _on_damaged(_current: float, _maximum: float) -> void:
+	_play_3d(voice_player, sfx_hurt, 0.1)
 	if blackboard and _player:
 		blackboard.primary_engager = self
 		blackboard.report_sighting(_player, self)
@@ -481,4 +512,10 @@ func _is_desperate() -> bool:
 func _on_died() -> void:
 	if current_cover:
 		current_cover.release(self)
+	if voice_player and sfx_death:
+		var death_pos := voice_player.global_position
+		voice_player.reparent(get_tree().current_scene)
+		voice_player.global_position = death_pos
+		voice_player.finished.connect(voice_player.queue_free)
+		_play_3d(voice_player, sfx_death, 0.08)
 	queue_free()

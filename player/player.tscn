@@ -1,7 +1,9 @@
 [gd_scene format=3 uid="uid://b4e44fj3q3054"]
 
 [ext_resource type="Script" uid="uid://d4j1y4nabr1cr" path="res://player/player.gd" id="1_oul6g"]
+[ext_resource type="AudioStream" uid="uid://cvxywcdkd1414" path="res://audio/player/footstep.wav" id="2_hg6s5"]
 [ext_resource type="Script" uid="uid://cq87cj0mh08n4" path="res://player/weapon_manager.gd" id="2_rkbax"]
+[ext_resource type="AudioStream" uid="uid://ceixq4ilybjwp" path="res://audio/player/hurt.wav" id="3_8t03j"]
 [ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="3_yw30f"]
 [ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="4_qjkh3"]
 [ext_resource type="Script" uid="uid://ba3pefcudvknl" path="res://player/crosshair.gd" id="5_qjkh3"]
@@ -19,6 +21,8 @@ height = 1.75
 [node name="Player" type="CharacterBody3D" unique_id=1838445125 groups=["player"]]
 collision_layer = 2
 script = ExtResource("1_oul6g")
+sfx_footstep = ExtResource("2_hg6s5")
+sfx_hurt = ExtResource("3_8t03j")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=556589937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -35,6 +39,9 @@ current = true
 [node name="MuzzlePoint" type="Marker3D" parent="HeadPivot/LeanPivot/Camera3D" unique_id=1585414862]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.18, -0.15, -0.6)
 
+[node name="AudioListener3D" type="AudioListener3D" parent="HeadPivot/LeanPivot/Camera3D" unique_id=1844288363]
+current = true
+
 [node name="LeanCast" type="RayCast3D" parent="HeadPivot" unique_id=461611373]
 
 [node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "muzzle_point")]
@@ -43,6 +50,8 @@ weapon_data = ExtResource("3_yw30f")
 bullet_scene = ExtResource("4_qjkh3")
 camera = NodePath("../HeadPivot/LeanPivot/Camera3D")
 muzzle_point = NodePath("../HeadPivot/LeanPivot/Camera3D/MuzzlePoint")
+
+[node name="WeaponAudio" type="AudioStreamPlayer" parent="WeaponManager" unique_id=1832643375]
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=241968386]
 
@@ -118,3 +127,5 @@ health_component = NodePath("../HealthComponent")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerHitbox" unique_id=117088248]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_hg6s5")
+
+[node name="PlayerAudio" type="AudioStreamPlayer" parent="." unique_id=931499043]

@@ -4,6 +4,11 @@
 [ext_resource type="Script" uid="uid://b0deqvuby6b0q" path="res://core/components/health_component.gd" id="1_lsp6f"]
 [ext_resource type="Script" uid="uid://fhegefxvf2be" path="res://core/components/hitbox_component.gd" id="2_ehgjd"]
 [ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="2_inb4t"]
+[ext_resource type="AudioStream" uid="uid://be8o43yschkp7" path="res://audio/weapons/rifle_shot.wav" id="3_v6wax"]
+[ext_resource type="AudioStream" uid="uid://ckal0csig7ln5" path="res://audio/enemy/alert_bark.wav" id="4_j30s5"]
+[ext_resource type="AudioStream" uid="uid://b7i4cktd5f75v" path="res://audio/enemy/reload_callout.wav" id="5_27id6"]
+[ext_resource type="AudioStream" uid="uid://o2o16me8tp3i" path="res://audio/enemy/hurt_grunt.wav" id="6_grlxh"]
+[ext_resource type="AudioStream" uid="uid://bbc6kkcwic584" path="res://audio/enemy/death_fall.wav" id="7_qe05c"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3ny5e"]
 radius = 0.45
@@ -45,6 +50,11 @@ radius = 0.23
 collision_layer = 8
 script = ExtResource("1_ehgjd")
 bullet_scene = ExtResource("2_inb4t")
+sfx_fire = ExtResource("3_v6wax")
+sfx_alert = ExtResource("4_j30s5")
+sfx_reload = ExtResource("5_27id6")
+sfx_hurt = ExtResource("6_grlxh")
+sfx_death = ExtResource("7_qe05c")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2070284289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -93,3 +103,11 @@ damage_multiplier = 2.5
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HeadHitbox" unique_id=1407689709]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.57, 0)
 shape = SubResource("SphereShape3D_0h542")
+
+[node name="VoicePlayer" type="AudioStreamPlayer3D" parent="." unique_id=1010285956]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+max_distance = 35.0
+
+[node name="WeaponPlayer" type="AudioStreamPlayer3D" parent="." unique_id=1068796092]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, -0.5)
+max_distance = 55.0

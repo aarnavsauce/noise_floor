@@ -10,3 +10,7 @@ extends Resource
 @export var recoil_pitch_deg: float = 1.4
 @export var magazine_size: int = 30
 @export var reload_time: float = 1.8
+
+@export_group("Audio")
+@export var sfx_fire: AudioStream
+@export var sfx_reload: AudioStream

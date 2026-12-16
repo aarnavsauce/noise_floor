@@ -1,7 +1,11 @@
 [gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dlvoh30toog6j"]
 
 [ext_resource type="Script" uid="uid://de3l2ghcro7dm" path="res://weapons/weapon_data.gd" id="1_u3x0x"]
+[ext_resource type="AudioStream" uid="uid://be8o43yschkp7" path="res://audio/weapons/rifle_shot.wav" id="2_ur0ko"]
+[ext_resource type="AudioStream" uid="uid://kfe8yi6aq814" path="res://audio/weapons/rifle_reload.wav" id="3_74ttw"]
 
 [resource]
 script = ExtResource("1_u3x0x")
+sfx_fire = ExtResource("2_ur0ko")
+sfx_reload = ExtResource("3_74ttw")
 metadata/_custom_type_script = "uid://de3l2ghcro7dm"
