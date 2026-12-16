@@ -49,6 +49,7 @@ var _has_wander_target: bool = false
 var _wander_pause_timer: float = 0.0
 
 func _ready() -> void:
+	add_to_group("enemies")
 	health.died.connect(_on_died)
 	health.health_changed.connect(_on_damaged)
 	_player = get_tree().get_first_node_in_group("player")
@@ -123,6 +124,8 @@ func _update_vision() -> void:
 				_enter_state(State.PEEK_AND_FIRE)
 			else:
 				_enter_state(State.ENGAGE_COVER)
+				
+
 
 # --- STATE 1: PATROL ---
 func _state_patrol(delta: float) -> void:
@@ -444,7 +447,10 @@ func hear_sound(sound_pos: Vector3) -> void:
 func _state_investigate(delta: float) -> void:
 	_state_timer += delta
 	if blackboard and blackboard.is_alerted:
-		_enter_state(State.ENGAGE_COVER)
+		if blackboard.primary_engager == self:
+			_enter_state(State.PEEK_AND_FIRE)
+		else:
+			_enter_state(State.ENGAGE_COVER)
 		return
 
 	if global_position.distance_to(_investigate_pos) > 1.5 and _state_timer < 8.0:

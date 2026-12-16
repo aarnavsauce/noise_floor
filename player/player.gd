@@ -32,6 +32,8 @@ var _capsule: CapsuleShape3D
 # crouching toggle
 var is_crouching: bool = false
 
+var _footstep_noise_timer: float = 0.0
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_capsule = collision_shape.shape as CapsuleShape3D
@@ -104,6 +106,15 @@ func _physics_process(delta: float) -> void:
 	lean_pivot.position.x = lerpf(lean_pivot.position.x, allowed_offset, lean_speed * delta)
 	lean_pivot.rotation.z = lerpf(lean_pivot.rotation.z, -lean_input * deg_to_rad(lean_angle_deg), lean_speed * delta)
 	
+# 5. Footstep noise broadcast (crouching is completely silent)
+	if _footstep_noise_timer > 0.0:
+		_footstep_noise_timer -= delta
+
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	if is_on_floor() and horiz_speed > 1.0 and not is_crouching and _footstep_noise_timer <= 0.0:
+		var noise_radius := 7.5 if wants_sprint else 2.5
+		emit_noise(noise_radius)
+		_footstep_noise_timer = 0.4	
 	
 # health functions
 func _on_health_changed(current: float, _maximum: float) -> void:
@@ -129,6 +140,12 @@ func _on_respawn_pressed() -> void:
 	var blackboard := get_tree().current_scene.find_child("SquadAlpha", true, false) as SquadBlackboard
 	if blackboard:
 		blackboard.primary_engager = null
+		
+# noise functions
+func emit_noise(radius: float) -> void:
+	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
+		if enemy is EnemyBot and enemy.global_position.distance_to(global_position) <= radius:
+			enemy.hear_sound(global_position)
 
 func _on_restart_pressed() -> void:
 	# Unpause first before reloading the entire zone

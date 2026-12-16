@@ -16,6 +16,10 @@ func setup(start_pos: Vector3, initial_velocity: Vector3, base_damage: float, gr
 	if velocity.length_squared() > 0.001:
 		look_at(global_position + velocity, Vector3.UP)
 
+	# Broadcast gunshot noise if fired by the player
+	if shooter and shooter.has_method("emit_noise"):
+		shooter.emit_noise(32.0)
+
 func _physics_process(delta: float) -> void:
 	_lifetime -= delta
 	if _lifetime <= 0.0:
