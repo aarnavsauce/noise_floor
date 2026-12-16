@@ -1,7 +1,7 @@
 class_name EnemyBot
 extends CharacterBody3D
 
-enum State { PATROL, ENGAGE_COVER, PEEK_AND_FIRE, FLANK }
+enum State { PATROL, INVESTIGATE, ENGAGE_COVER, PEEK_AND_FIRE, RELOAD_COVER, AMBUSH_HOLD, FLANK }
 
 @export_group("Combat & Movement")
 @export var bullet_scene: PackedScene
@@ -14,6 +14,11 @@ enum State { PATROL, ENGAGE_COVER, PEEK_AND_FIRE, FLANK }
 @export var bullet_speed: float = 280.0
 @export var bullet_damage: float = 22.0
 @export var desperation_hp_ratio: float = 0.35 # bum rush when below 35% hp
+@export var mag_size: int = 12
+@export var reload_time: float = 2.1
+
+var _ammo_in_mag: int = 12
+var _investigate_pos: Vector3 = Vector3.ZERO
 
 @export var preferred_min_range: float = 7.0
 @export var preferred_max_range: float = 16.0
@@ -38,6 +43,11 @@ var _is_peeking: bool = false
 var _player: Node3D = null
 var _reposition_cooldown: float = 0.0
 
+# Patrol State Variables
+var _wander_target: Vector3 = Vector3.ZERO
+var _has_wander_target: bool = false
+var _wander_pause_timer: float = 0.0
+
 func _ready() -> void:
 	health.died.connect(_on_died)
 	health.health_changed.connect(_on_damaged)
@@ -60,12 +70,19 @@ func _physics_process(delta: float) -> void:
 	match current_state:
 		State.PATROL:
 			_state_patrol(delta)
+		State.INVESTIGATE:
+			_state_investigate(delta)
 		State.ENGAGE_COVER:
 			_state_engage_cover(delta)
 		State.PEEK_AND_FIRE:
 			_state_peek_and_fire(delta)
+		State.RELOAD_COVER:
+			_state_reload_cover(delta)
+		State.AMBUSH_HOLD:
+			_state_ambush_hold(delta)
 		State.FLANK:
 			_state_flank(delta)
+			
 	if Engine.get_physics_frames() % 60 == 0:
 			print(name, " | state=", State.keys()[current_state], " | pos=", global_position, " | vel=", velocity, " | floor=", is_on_floor())
 	move_and_slide()
@@ -110,19 +127,50 @@ func _update_vision() -> void:
 # --- STATE 1: PATROL ---
 func _state_patrol(delta: float) -> void:
 	if blackboard and blackboard.is_alerted:
-		_enter_state(State.ENGAGE_COVER)
+		if blackboard.primary_engager == self:
+			_enter_state(State.PEEK_AND_FIRE)
+		else:
+			_enter_state(State.ENGAGE_COVER)
 		return
 
-	if patrol_points.is_empty():
+	# Use explicit Marker3D patrol_points if assigned; otherwise wander the NavMesh
+	if not patrol_points.is_empty():
+		var dest := patrol_points[_patrol_idx].global_position
+		if global_position.distance_to(dest) < 1.2:
+			_patrol_idx = (_patrol_idx + 1) % patrol_points.size()
+		else:
+			_move_along_nav(dest, walk_speed * 0.75, delta)
+		return
+
+	if _wander_pause_timer > 0.0:
+		_wander_pause_timer -= delta
 		velocity.x = lerpf(velocity.x, 0.0, 8.0 * delta)
 		velocity.z = lerpf(velocity.z, 0.0, 8.0 * delta)
+		# Slow head/body scan while pausing at a corner
+		rotate_y(sin(_state_timer * 1.5) * 0.6 * delta)
+		_state_timer += delta
 		return
 
-	var dest := patrol_points[_patrol_idx].global_position
-	if global_position.distance_to(dest) < 1.2:
-		_patrol_idx = (_patrol_idx + 1) % patrol_points.size()
-	else:
-		_move_along_nav(dest, walk_speed, delta)
+	if not _has_wander_target or global_position.distance_to(_wander_target) < 1.2:
+		_pick_new_wander_point()
+		_wander_pause_timer = randf_range(1.2, 2.8)
+		return
+
+	_move_along_nav(_wander_target, walk_speed * 0.75, delta)
+	
+# helper funcion for _pick_new_wander_point()
+func _pick_new_wander_point() -> void:
+	var nav_map := nav_agent.get_navigation_map()
+	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
+		return
+
+	for i in range(6):
+		var candidate := NavigationServer3D.map_get_random_point(nav_map, 1, false)
+		var dist := global_position.distance_to(candidate)
+		if dist >= 5.0 and dist <= 22.0:
+			_wander_target = candidate
+			_has_wander_target = true
+			return
 
 # --- STATE 2: ENGAGE COVER ---
 func _state_engage_cover(delta: float) -> void:
@@ -352,6 +400,29 @@ func _fire_at(target_pos: Vector3) -> void:
 	var bullet := bullet_scene.instantiate() as Bullet
 	get_tree().current_scene.add_child(bullet)
 	bullet.setup(muzzle.global_position, aim_dir * bullet_speed, bullet_damage, 1.0, self)
+# Inside _fire_at(), after spawning the bullet:
+	_ammo_in_mag -= 1
+	if _ammo_in_mag <= 0 and not _is_desperate():
+		if blackboard and blackboard.primary_engager == self:
+			blackboard.primary_engager = null
+		_enter_state(State.RELOAD_COVER)
+		
+func _state_reload_cover(delta: float) -> void:
+	_state_timer += delta
+
+	# Try to reach cover for up to 1.2s; if already close (< 1.15m) or blocked, crouch & reload in place
+	if current_cover and global_position.distance_to(current_cover.global_position) > 1.15 and _state_timer < 1.2:
+		_move_along_nav(current_cover.global_position, sprint_speed, delta)
+		return
+
+	_set_crouch_visual(true)
+	velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+	velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+
+	if _state_timer >= reload_time:
+		_ammo_in_mag = mag_size
+		_set_crouch_visual(false)
+		_enter_state(State.PEEK_AND_FIRE)
 
 func _set_crouch_visual(crouched: bool) -> void:
 	visual_mesh.scale.y = 0.65 if crouched else 1.0
@@ -363,6 +434,39 @@ func _on_damaged(_current: float, _maximum: float) -> void:
 		blackboard.primary_engager = self
 		blackboard.report_sighting(_player, self)
 	if current_state == State.PATROL or current_state == State.ENGAGE_COVER:
+		_enter_state(State.PEEK_AND_FIRE)
+		
+func hear_sound(sound_pos: Vector3) -> void:
+	if current_state == State.PATROL or current_state == State.INVESTIGATE:
+		_investigate_pos = sound_pos
+		_enter_state(State.INVESTIGATE)
+
+func _state_investigate(delta: float) -> void:
+	_state_timer += delta
+	if blackboard and blackboard.is_alerted:
+		_enter_state(State.ENGAGE_COVER)
+		return
+
+	if global_position.distance_to(_investigate_pos) > 1.5 and _state_timer < 8.0:
+		_move_along_nav(_investigate_pos, walk_speed * 0.85, delta)
+	else:
+		velocity.x = lerpf(velocity.x, 0.0, 8.0 * delta)
+		velocity.z = lerpf(velocity.z, 0.0, 8.0 * delta)
+		rotate_y(sin(_state_timer * 2.0) * 1.1 * delta)
+		if _state_timer >= 4.0:
+			_enter_state(State.PATROL)
+
+func _state_ambush_hold(delta: float) -> void:
+	_state_timer += delta
+	var threat := blackboard.last_known_pos if blackboard else global_position
+	_face_position(threat, delta)
+	_set_crouch_visual(true)
+	velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+	velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+
+	# Snap back to PEEK_AND_FIRE the instant the player steps back into sight or after 8s
+	if (blackboard and blackboard.time_since_seen < 0.1) or _state_timer > 8.0:
+		_set_crouch_visual(false)
 		_enter_state(State.PEEK_AND_FIRE)
 
 func _is_desperate() -> bool:
