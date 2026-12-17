@@ -96,6 +96,9 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var wish_dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
+	var wm := find_child("WeaponManager", true, false) as WeaponManager
+	if wm and wm.is_ads:
+		speed *= 0.65	
 
 	velocity.x = lerpf(velocity.x, wish_dir.x * speed, acceleration * delta)
 	velocity.z = lerpf(velocity.z, wish_dir.z * speed, acceleration * delta)

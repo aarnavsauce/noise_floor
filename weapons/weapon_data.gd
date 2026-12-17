@@ -14,3 +14,12 @@ extends Resource
 @export_group("Audio")
 @export var sfx_fire: AudioStream
 @export var sfx_reload: AudioStream
+
+
+@export_group("Fire Mode & ADS")
+@export var is_automatic: bool = true
+@export var has_fire_mode_toggle: bool = true
+@export var ads_fov: float = 52.0
+@export var ads_spread_multiplier: float = 0.5
+@export var hip_position: Vector3 = Vector3(0.22, -0.22, -0.45)
+@export var ads_position: Vector3 = Vector3(0.0, -0.145, -0.35)

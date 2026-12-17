@@ -5,28 +5,59 @@ extends Node
 @export var bullet_scene: PackedScene
 @export var camera: Camera3D
 @export var muzzle_point: Marker3D
+@export var viewmodel: Node3D # Assign LeanPivot/WeaponViewmodel in Inspector
 
 @onready var weapon_audio: AudioStreamPlayer = $WeaponAudio
 
 var current_ammo: int
+var is_auto_mode: bool = true
+var is_ads: bool = false
+
 var _fire_timer: float = 0.0
 var _is_reloading: bool = false
+var _default_fov: float = 75.0
+var _recoil_offset: Vector3 = Vector3.ZERO
+var _recoil_rot_x: float = 0.0
+var _bob_time: float = 0.0
 
 func _ready() -> void:
+	if camera:
+		_default_fov = camera.fov
 	if weapon_data:
 		current_ammo = weapon_data.magazine_size
+		is_auto_mode = weapon_data.is_automatic
+	if not muzzle_point and viewmodel:
+		muzzle_point = viewmodel.find_child("MuzzlePoint", true, false) as Marker3D
 
 func _process(delta: float) -> void:
-	if not weapon_data or _is_reloading:
+	if not weapon_data:
 		return
 
 	_fire_timer = maxf(0.0, _fire_timer - delta)
+
+	# 1. ADS Toggle (Right-Click hold)
+	is_ads = Input.is_action_pressed("ads") and not _is_reloading
+	if camera:
+		var target_fov := weapon_data.ads_fov if is_ads else _default_fov
+		camera.fov = lerpf(camera.fov, target_fov, 12.0 * delta)
+
+	# 2. Fire-Mode Toggle (B key)
+	if weapon_data.has_fire_mode_toggle and Input.is_action_just_pressed("fire_mode"):
+		is_auto_mode = not is_auto_mode
+		print("Fire Mode: ", "AUTO" if is_auto_mode else "SEMI")
+
+	# 3. Viewmodel ADS lerping, walk bob, and recoil recovery
+	_update_viewmodel(delta)
+
+	if _is_reloading:
+		return
 
 	if Input.is_action_just_pressed("reload") and current_ammo < weapon_data.magazine_size:
 		_start_reload()
 		return
 
-	if Input.is_action_pressed("fire") and _fire_timer <= 0.0:
+	var wants_fire := Input.is_action_pressed("fire") if is_auto_mode else Input.is_action_just_pressed("fire")
+	if wants_fire and _fire_timer <= 0.0:
 		if current_ammo > 0:
 			_shoot()
 		else:
@@ -52,9 +83,10 @@ func _shoot() -> void:
 	if hit:
 		aim_target = hit.position
 
-	# 2. Aim from MuzzlePoint toward that exact aim_target, then apply weapon spread
+	# 2. Aim from MuzzlePoint toward aim_target; tighten spread by 50% while ADS
 	var aim_dir := (aim_target - muzzle_point.global_position).normalized()
-	var spread_rad := deg_to_rad(weapon_data.spread_deg)
+	var effective_spread := weapon_data.spread_deg * (weapon_data.ads_spread_multiplier if is_ads else 1.0)
+	var spread_rad := deg_to_rad(effective_spread)
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.x, randf_range(-spread_rad, spread_rad))
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.y, randf_range(-spread_rad, spread_rad))
 
@@ -70,8 +102,34 @@ func _shoot() -> void:
 		get_parent()
 	)
 
-	# Simple camera kick
+	# 3. Camera kick + viewmodel kickback
 	camera.get_parent().get_parent().rotate_x(deg_to_rad(weapon_data.recoil_pitch_deg))
+	_recoil_offset += Vector3(0.0, 0.012, 0.065) # Kick back along +Z and slightly up
+	_recoil_rot_x += deg_to_rad(3.5)
+
+func _update_viewmodel(delta: float) -> void:
+	if not viewmodel:
+		return
+
+	var base_pos := weapon_data.ads_position if is_ads else weapon_data.hip_position
+
+	# Subtle walk bob scaled by player horizontal speed (dampened while ADS)
+	var player := get_parent() as CharacterBody3D
+	var bob_offset := Vector3.ZERO
+	if player and player.is_on_floor():
+		var horiz_speed := Vector2(player.velocity.x, player.velocity.z).length()
+		if horiz_speed > 0.5:
+			_bob_time += delta * (4.0 + horiz_speed * 1.4)
+			var bob_amp := 0.004 if is_ads else 0.015
+			bob_offset.x = cos(_bob_time * 0.5) * bob_amp
+			bob_offset.y = sin(_bob_time) * bob_amp * 0.7
+
+	# Smoothly recover recoil kick
+	_recoil_offset = _recoil_offset.lerp(Vector3.ZERO, 14.0 * delta)
+	_recoil_rot_x = lerpf(_recoil_rot_x, 0.0, 14.0 * delta)
+
+	viewmodel.position = viewmodel.position.lerp(base_pos + bob_offset + _recoil_offset, 12.0 * delta)
+	viewmodel.rotation.x = lerpf(viewmodel.rotation.x, _recoil_rot_x, 14.0 * delta)
 
 func _start_reload() -> void:
 	_is_reloading = true

@@ -52,6 +52,7 @@ var _burst_cooldown: float = 0.0
 var _is_peeking: bool = false
 var _player: Node3D = null
 var _reposition_cooldown: float = 0.0
+var _reloads_at_current_cover: int = 0
 
 # Patrol State Variables
 var _wander_target: Vector3 = Vector3.ZERO
@@ -72,11 +73,16 @@ func _physics_process(delta: float) -> void:
 
 	if _reposition_cooldown > 0.0:
 		_reposition_cooldown -= delta
-	
+
 	if not is_on_floor():
 		velocity.y -= 18.0 * delta
 
 	_update_vision()
+
+	# Promote self to primary_engager if the previous point-man died or cleared the slot
+	if blackboard and blackboard.is_alerted:
+		if not is_instance_valid(blackboard.primary_engager) or blackboard.primary_engager.health.current_health <= 0.0:
+			blackboard.primary_engager = self
 
 	match current_state:
 		State.PATROL:
@@ -93,9 +99,9 @@ func _physics_process(delta: float) -> void:
 			_state_ambush_hold(delta)
 		State.FLANK:
 			_state_flank(delta)
-			
+
 	if Engine.get_physics_frames() % 60 == 0:
-			print(name, " | state=", State.keys()[current_state], " | pos=", global_position, " | vel=", velocity, " | floor=", is_on_floor())
+		print(name, " | state=", State.keys()[current_state], " | pos=", global_position, " | vel=", velocity, " | floor=", is_on_floor())
 	move_and_slide()
 	
 	
@@ -196,7 +202,18 @@ func _pick_new_wander_point() -> void:
 
 # --- STATE 2: ENGAGE COVER ---
 func _state_engage_cover(delta: float) -> void:
+	_state_timer += delta
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
+
+	# Abort cover run if taking too long (> 4.0s) or stalled at NavMesh edge / corner (> 0.8s)
+	var is_stalled := _state_timer > 0.8 and Vector2(velocity.x, velocity.z).length() < 0.35
+	if _state_timer > 4.0 or is_stalled:
+		if current_cover:
+			current_cover.release(self)
+			current_cover = null
+		_reposition_cooldown = 4.0
+		_enter_state(State.PEEK_AND_FIRE)
+		return
 
 	# Support bots out of sight pivot straight into flanking instead of camping initial cover
 	if not is_point_man and blackboard and blackboard.time_since_seen > 0.5 and _reposition_cooldown <= 0.0:
@@ -213,7 +230,7 @@ func _state_engage_cover(delta: float) -> void:
 		_enter_state(State.PEEK_AND_FIRE)
 		return
 
-	if global_position.distance_to(current_cover.global_position) < 0.85:
+	if global_position.distance_to(current_cover.global_position) < 0.95:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
@@ -259,6 +276,21 @@ func _state_peek_and_fire(delta: float) -> void:
 				_reposition_cooldown = 5.0
 				_enter_state(State.FLANK)
 				return
+
+# Stop firing at empty air if target stays hidden: ambush briefly (4.5s-11s), then sweep & stand down
+	if blackboard and blackboard.time_since_seen > 4.5:
+		if blackboard.time_since_seen < 11.0 and current_cover != null:
+			_enter_state(State.AMBUSH_HOLD)
+			return
+		elif blackboard.time_since_seen >= 11.0:
+			if current_cover:
+				current_cover.release(self)
+				current_cover = null
+			blackboard.is_alerted = false
+			blackboard.primary_engager = null
+			_investigate_pos = threat
+			_enter_state(State.INVESTIGATE)
+			return
 
 	# Non-point-man squadmates re-seek cover if exposed at mid/long range while visible
 	if not is_point_man and dist_to_threat > preferred_min_range and current_cover == null and fmod(_state_timer, 1.5) < delta:
@@ -310,10 +342,20 @@ func _handle_burst_fire(threat: Vector3, delta: float) -> void:
 
 # --- STATE 4: FLANK / REPOSITION ---
 func _state_flank(delta: float) -> void:
+	_state_timer += delta
 	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
 	var dist_to_threat := global_position.distance_to(threat)
 
-	# If we regain visual contact while flanking and we're inside combat range, open fire immediately
+	# Abort flank if taking too long (> 5.5s) or wedged against a wall after 1.2s
+	var is_wedged := _state_timer > 1.2 and Vector2(velocity.x, velocity.z).length() < 0.35
+	if _state_timer > 5.5 or is_wedged:
+		if current_cover:
+			current_cover.release(self)
+			current_cover = null
+		_reposition_cooldown = 6.0
+		_enter_state(State.PEEK_AND_FIRE)
+		return
+
 	if blackboard and blackboard.time_since_seen == 0.0 and current_cover == null and dist_to_threat <= preferred_max_range:
 		_enter_state(State.PEEK_AND_FIRE)
 		return
@@ -325,14 +367,13 @@ func _state_flank(delta: float) -> void:
 		if current_cover:
 			current_cover.claim(self)
 		elif need_closer or (blackboard and blackboard.time_since_seen > 0.5 and dist_to_threat > 3.5):
-			# Wrap around toward the player's last known position if no lateral cover node exists
 			_move_along_nav(threat, sprint_speed if _is_desperate() else walk_speed, delta)
 			return
 		else:
 			_enter_state(State.PEEK_AND_FIRE)
 			return
 
-	if global_position.distance_to(current_cover.global_position) < 0.85:
+	if global_position.distance_to(current_cover.global_position) < 0.95:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
@@ -453,7 +494,15 @@ func _state_reload_cover(delta: float) -> void:
 	if _state_timer >= reload_time:
 		_ammo_in_mag = mag_size
 		_set_crouch_visual(false)
-		_enter_state(State.PEEK_AND_FIRE)
+		_reloads_at_current_cover += 1
+		var threat := blackboard.last_known_pos if blackboard else global_position
+		if current_cover and (_reloads_at_current_cover >= 2 or not current_cover.protects_from(threat)):
+			current_cover.release(self)
+			current_cover = null
+			_reloads_at_current_cover = 0
+			_enter_state(State.ENGAGE_COVER)
+		else:
+			_enter_state(State.PEEK_AND_FIRE)
 
 func _set_crouch_visual(crouched: bool) -> void:
 	var crouch_scale := 0.65 if crouched else 1.0
@@ -501,10 +550,29 @@ func _state_ambush_hold(delta: float) -> void:
 	velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
 	velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
 
-	# Snap back to PEEK_AND_FIRE the instant the player steps back into sight or after 8s
-	if (blackboard and blackboard.time_since_seen < 0.1) or _state_timer > 8.0:
+	# 1. Player stepped back into sight -> open fire immediately
+	if blackboard and blackboard.time_since_seen < 0.15:
 		_set_crouch_visual(false)
 		_enter_state(State.PEEK_AND_FIRE)
+		return
+
+	# 2. Ambush timed out (6.5s) -> break cover and push/flank toward last known position
+	if _state_timer > 6.5:
+		_set_crouch_visual(false)
+		if current_cover:
+			current_cover.release(self)
+			current_cover = null
+
+		if blackboard and blackboard.time_since_seen < 18.0:
+			# Trail is still warm: flank/wrap around the player's last known position
+			_reposition_cooldown = 6.0
+			_enter_state(State.FLANK)
+		else:
+			# Trail went cold: cautiously sweep the last known spot, then return to PATROL
+			blackboard.is_alerted = false
+			blackboard.primary_engager = null
+			_investigate_pos = threat
+			_enter_state(State.INVESTIGATE)
 
 func _is_desperate() -> bool:
 	return health.max_health > 0.0 and (health.current_health / health.max_health) <= desperation_hp_ratio
@@ -518,4 +586,6 @@ func _on_died() -> void:
 		voice_player.global_position = death_pos
 		voice_player.finished.connect(voice_player.queue_free)
 		_play_3d(voice_player, sfx_death, 0.08)
+	if blackboard and blackboard.primary_engager == self:
+		blackboard.primary_engager = null
 	queue_free()
