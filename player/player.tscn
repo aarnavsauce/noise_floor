@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://cq87cj0mh08n4" path="res://player/weapon_manager.gd" id="2_rkbax"]
 [ext_resource type="AudioStream" uid="uid://ceixq4ilybjwp" path="res://audio/player/hurt.wav" id="3_8t03j"]
 [ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="3_yw30f"]
-[ext_resource type="PackedScene" uid="uid://bjqgjmm7imqny" path="res://weapons/models/ak_47v_1.tscn" id="4_8t03j"]
+[ext_resource type="PackedScene" uid="uid://c4ir16t7dplop" path="res://weapons/models/ak_47v_2.tscn" id="4_8t03j"]
 [ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="4_qjkh3"]
 [ext_resource type="Script" uid="uid://ba3pefcudvknl" path="res://player/crosshair.gd" id="5_qjkh3"]
 [ext_resource type="Script" uid="uid://b0deqvuby6b0q" path="res://core/components/health_component.gd" id="6_boad6"]
@@ -43,16 +43,17 @@ current = true
 [node name="WeaponViewmodel" type="Node3D" parent="HeadPivot/LeanPivot" unique_id=390130061]
 
 [node name="ak47v1" parent="HeadPivot/LeanPivot/WeaponViewmodel" unique_id=1220097813 instance=ExtResource("4_8t03j")]
-transform = Transform3D(1, 0, 0, 0, 0.9977321, -0.06731047, 0, 0.06731047, 0.9977321, 0, -1.0185924, -0.12193632)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14042646, -0.19616818, -0.48887888)
 
 [node name="LeanCast" type="RayCast3D" parent="HeadPivot" unique_id=461611373]
 
-[node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "muzzle_point")]
+[node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "muzzle_point", "viewmodel")]
 script = ExtResource("2_rkbax")
 weapon_data = ExtResource("3_yw30f")
 bullet_scene = ExtResource("4_qjkh3")
 camera = NodePath("../HeadPivot/LeanPivot/Camera3D")
 muzzle_point = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel/ak47v1/MuzzlePoint")
+viewmodel = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel/ak47v1")
 
 [node name="WeaponAudio" type="AudioStreamPlayer" parent="WeaponManager" unique_id=1832643375]
 
@@ -117,6 +118,41 @@ text = "Respawn at Checkpoint"
 [node name="RestartButton" type="Button" parent="HUD/DeathScreen/VBoxContainer" unique_id=1734399821]
 layout_mode = 2
 text = "Restart Zone"
+
+[node name="AmmoLabel" type="Label" parent="HUD" unique_id=1264972583]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -47.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="FireModeLabel" type="Label" parent="HUD" unique_id=1626686269]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -77.0
+offset_right = -24.0
+offset_bottom = -54.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="DamageFlash" type="ColorRect" parent="HUD" unique_id=978209255]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.92947316, 0.3133042, 0.24780053, 0)
 
 [node name="HealthComponent" type="Node" parent="." unique_id=745474343]
 script = ExtResource("6_boad6")

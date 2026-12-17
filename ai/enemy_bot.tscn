@@ -14,6 +14,14 @@
 radius = 0.45
 height = 1.8
 
+[sub_resource type="QuadMesh" id="QuadMesh_v6wax"]
+size = Vector2(0.35, 0.35)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j30s5"]
+shading_mode = 0
+albedo_color = Color(1, 0.8666667, 0.46666667, 1)
+billboard_mode = 1
+
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_yjdr7"]
 radius = 0.38
 height = 1.38
@@ -67,8 +75,19 @@ target_desired_distance = 0.5
 [node name="HealthComponent" type="Node" parent="." unique_id=1563345595]
 script = ExtResource("1_lsp6f")
 
-[node name="MuzzlePoint" type="Marker3D" parent="." unique_id=1986816518]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 1.35, -0.6)
+[node name="MuzzlePoint" type="Marker3D" parent="." unique_id=1868636613]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25361484, 1.35, -0.7164795)
+
+[node name="MuzzleLight" type="OmniLight3D" parent="MuzzlePoint" unique_id=787114207]
+visible = false
+light_color = Color(1, 0.6666667, 0.26666668, 1)
+light_energy = 4.5
+omni_range = 6.0
+
+[node name="MuzzleQuad" type="MeshInstance3D" parent="MuzzlePoint" unique_id=769960786]
+visible = false
+mesh = SubResource("QuadMesh_v6wax")
+surface_material_override/0 = SubResource("StandardMaterial3D_j30s5")
 
 [node name="VisualMesh" type="MeshInstance3D" parent="." unique_id=1607093668]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.69, 0)

@@ -20,16 +20,12 @@ shape = SubResource("BoxShape3D_vqhks")
 
 [node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("1_vqhks")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.4)
-is_crouch_cover = false
 
 [node name="CoverNode2" parent="." unique_id=1081706393 instance=ExtResource("1_vqhks")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.4)
-is_crouch_cover = false
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -1.4)
 
 [node name="CoverNode3" parent="." unique_id=232167511 instance=ExtResource("1_vqhks")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.4, 0, 0)
-is_crouch_cover = false
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.4, 0, 0)
 
 [node name="CoverNode4" parent="." unique_id=884361543 instance=ExtResource("1_vqhks")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.4, 0, 0)
-is_crouch_cover = false
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.4, 0, 0)

@@ -34,6 +34,9 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 @export var blackboard: SquadBlackboard
 @export var patrol_points: Array[Marker3D] = []
 
+# rush range
+@export var rush_range: float = 8.0 # inside this distance, ignore cover and push straight in
+
 @onready var nav_agent: NavigationAgent3D = $NavigationAgent3D
 @onready var health: HealthComponent = $HealthComponent
 @onready var muzzle: Marker3D = $MuzzlePoint
@@ -42,6 +45,10 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
 @onready var weapon_player: AudioStreamPlayer3D = $WeaponPlayer
+
+@onready var _muzzle_light: OmniLight3D = muzzle.find_child("MuzzleLight", true, false) as OmniLight3D
+@onready var _muzzle_quad: MeshInstance3D = muzzle.find_child("MuzzleQuad", true, false) as MeshInstance3D
+var _muzzle_flash_timer: float = 0.0
 
 var current_state: State = State.PATROL
 var current_cover: CoverNode = null
@@ -53,6 +60,10 @@ var _is_peeking: bool = false
 var _player: Node3D = null
 var _reposition_cooldown: float = 0.0
 var _reloads_at_current_cover: int = 0
+
+# blacklist failed/unreachable cover node
+var _last_failed_cover: CoverNode = null
+var _failed_cover_timer: float = 0.0
 
 # Patrol State Variables
 var _wander_target: Vector3 = Vector3.ZERO
@@ -68,6 +79,16 @@ func _ready() -> void:
 		blackboard = get_parent()
 
 func _physics_process(delta: float) -> void:
+	
+	if _muzzle_flash_timer > 0.0:
+		_muzzle_flash_timer -= delta
+		if _muzzle_flash_timer <= 0.0:
+			if _muzzle_light:
+				_muzzle_light.visible = false
+			if _muzzle_quad:
+				_muzzle_quad.visible = false
+				
+				
 	if health.current_health <= 0.0:
 		return
 
@@ -78,6 +99,11 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 18.0 * delta
 
 	_update_vision()
+	
+	if _failed_cover_timer > 0.0:
+		_failed_cover_timer -= delta
+		if _failed_cover_timer <= 0.0:
+			_last_failed_cover = null
 
 	# Promote self to primary_engager if the previous point-man died or cleared the slot
 	if blackboard and blackboard.is_alerted:
@@ -204,15 +230,33 @@ func _pick_new_wander_point() -> void:
 func _state_engage_cover(delta: float) -> void:
 	_state_timer += delta
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
-
-	# Abort cover run if taking too long (> 4.0s) or stalled at NavMesh edge / corner (> 0.8s)
-	var is_stalled := _state_timer > 0.8 and Vector2(velocity.x, velocity.z).length() < 0.35
-	if _state_timer > 4.0 or is_stalled:
+	
+	if _should_rush():
 		if current_cover:
 			current_cover.release(self)
 			current_cover = null
+		_investigate_pos = blackboard.last_known_pos
+		_enter_state(State.INVESTIGATE)
+		return
+	
+	if current_cover:
+		_last_failed_cover = current_cover
+		_failed_cover_timer = 8.0
+		current_cover.release(self)
+		current_cover = null
+
+	# Abort cover run if taking too long (> 4.0s) or stalled at NavMesh edge / corner (> 0.8s)
+	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
+	var is_stalled := _state_timer > 0.8 and Vector2(velocity.x, velocity.z).length() < 0.35
+	if _state_timer > 4.0 or is_stalled:
+		if current_cover:
+			_last_failed_cover = current_cover
+			_failed_cover_timer = 8.0
+			current_cover.release(self)
+			current_cover = null
 		_reposition_cooldown = 4.0
-		_enter_state(State.PEEK_AND_FIRE)
+		_investigate_pos = threat
+		_enter_state(State.INVESTIGATE) # Walk directly to the player's last known position
 		return
 
 	# Support bots out of sight pivot straight into flanking instead of camping initial cover
@@ -234,6 +278,8 @@ func _state_engage_cover(delta: float) -> void:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
+		
+	
 
 # --- STATE 3: PEEK AND FIRE ---
 func _state_peek_and_fire(delta: float) -> void:
@@ -241,6 +287,14 @@ func _state_peek_and_fire(delta: float) -> void:
 	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
 	var dist_to_threat := global_position.distance_to(threat)
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
+	
+	if _should_rush():
+		if current_cover:
+			current_cover.release(self)
+			current_cover = null
+		_investigate_pos = blackboard.last_known_pos
+		_enter_state(State.INVESTIGATE)
+		return
 
 	# --- 1. DESPERATION BUM-RUSH (Dying Enemy < 35% HP) ---
 	if _is_desperate():
@@ -350,6 +404,8 @@ func _state_flank(delta: float) -> void:
 	var is_wedged := _state_timer > 1.2 and Vector2(velocity.x, velocity.z).length() < 0.35
 	if _state_timer > 5.5 or is_wedged:
 		if current_cover:
+			_last_failed_cover = current_cover
+			_failed_cover_timer = 8.0
 			current_cover.release(self)
 			current_cover = null
 		_reposition_cooldown = 6.0
@@ -377,6 +433,13 @@ func _state_flank(delta: float) -> void:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
+		
+func _should_rush() -> bool:
+	if not blackboard or health.current_health <= 0.0:
+		return false
+	if current_state == State.RELOAD_COVER:
+		return false
+	return global_position.distance_to(blackboard.last_known_pos) <= rush_range or _is_desperate()
 		
 # --- HELPERS ---
 func _enter_state(new_state: State) -> void:
@@ -408,7 +471,7 @@ func _find_best_cover(prefer_flank: bool, require_closer: bool = false) -> Cover
 
 	for node: Node in get_tree().get_nodes_in_group("cover_nodes"):
 		var cover := node as CoverNode
-		if not cover or not cover.is_available():
+		if not cover or not cover.is_available() or cover == _last_failed_cover:
 			continue
 		var dist := global_position.distance_to(cover.global_position)
 		if dist > 30.0 or dist < 1.5:
@@ -473,6 +536,15 @@ func _fire_at(target_pos: Vector3) -> void:
 	bullet.setup(muzzle.global_position, aim_dir * bullet_speed, bullet_damage, 1.0, self)
 # Inside _fire_at(), after spawning the bullet:
 	_play_3d(weapon_player, sfx_fire, 0.06)
+	if _muzzle_light:
+		_muzzle_light.visible = true
+		_muzzle_light.light_energy = randf_range(3.5, 5.5)
+	if _muzzle_quad:
+		_muzzle_quad.visible = true
+		_muzzle_quad.rotation.z = randf_range(0.0, TAU)
+		var s := randf_range(0.85, 1.25)
+		_muzzle_quad.scale = Vector3(s, s, s)
+	_muzzle_flash_timer = 0.05
 	_ammo_in_mag -= 1
 	if _ammo_in_mag <= 0 and not _is_desperate():
 		if blackboard and blackboard.primary_engager == self:
@@ -520,12 +592,47 @@ func _on_damaged(_current: float, _maximum: float) -> void:
 		_enter_state(State.PEEK_AND_FIRE)
 		
 func hear_sound(sound_pos: Vector3) -> void:
-	if current_state == State.PATROL or current_state == State.INVESTIGATE:
-		_investigate_pos = sound_pos
-		_enter_state(State.INVESTIGATE)
+	if health.current_health <= 0.0:
+		return
+
+	if blackboard:
+		blackboard.last_known_pos = sound_pos
+		# Only reset time_since_seen if they don't already have direct eyes on you
+		if blackboard.time_since_seen > 0.5:
+			blackboard.time_since_seen = 0.5
+
+	match current_state:
+		State.PATROL:
+			_investigate_pos = sound_pos
+			_enter_state(State.INVESTIGATE)
+		State.INVESTIGATE:
+			_investigate_pos = sound_pos
+		State.ENGAGE_COVER, State.PEEK_AND_FIRE, State.AMBUSH_HOLD:
+			# If the shot came from an angle our current cover doesn't block, reposition!
+			if current_cover and not current_cover.protects_from(sound_pos):
+				current_cover.release(self)
+				current_cover = null
+				_reposition_cooldown = 0.0
+				_enter_state(State.ENGAGE_COVER)
 
 func _state_investigate(delta: float) -> void:
 	_state_timer += delta
+
+	if _should_rush():
+		var target_pos: Vector3 = blackboard.last_known_pos
+		var dist := global_position.distance_to(target_pos)
+		_set_crouch_visual(false)
+
+		if dist > 2.5:
+			_move_along_nav(target_pos, sprint_speed, delta)
+		else:
+			_face_position(target_pos, delta)
+			velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+			velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+
+		_handle_burst_fire(target_pos, delta)
+		return
+
 	if blackboard and blackboard.is_alerted:
 		if blackboard.primary_engager == self:
 			_enter_state(State.PEEK_AND_FIRE)
@@ -542,6 +649,7 @@ func _state_investigate(delta: float) -> void:
 		if _state_timer >= 4.0:
 			_enter_state(State.PATROL)
 
+
 func _state_ambush_hold(delta: float) -> void:
 	_state_timer += delta
 	var threat := blackboard.last_known_pos if blackboard else global_position
@@ -549,6 +657,14 @@ func _state_ambush_hold(delta: float) -> void:
 	_set_crouch_visual(true)
 	velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
 	velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+	
+	if _should_rush():
+		if current_cover:
+			current_cover.release(self)
+			current_cover = null
+		_investigate_pos = blackboard.last_known_pos
+		_enter_state(State.INVESTIGATE)
+		return
 
 	# 1. Player stepped back into sight -> open fire immediately
 	if blackboard and blackboard.time_since_seen < 0.15:

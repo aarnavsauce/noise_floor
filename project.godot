@@ -289,7 +289,7 @@ joypads/ignore_joypad_on_unfocused_application=true
 [layer_names]
 
 3d_physics/layer_1="World"
-3d_physics/layer_2="Player"
+3d_physics/layer_2="Player_Hurtbox"
 3d_physics/layer_3="Enemy_Hurtbox"
 3d_physics/layer_4="AI_Vision_Blocker"
 

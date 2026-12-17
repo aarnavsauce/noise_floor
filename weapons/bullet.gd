@@ -9,6 +9,9 @@ var gravity_scale: float = 1.0
 var shooter: Node3D = null
 var _lifetime: float = 3.0
 
+var _shooter: Node = null
+var _collision_mask: int = 1 | 4 # Default: World (Layer 1) + Enemy_Hurtbox (Layer 3)
+
 func setup(start_pos: Vector3, initial_velocity: Vector3, base_damage: float, grav_scale: float, owner_node: Node3D) -> void:
 	global_position = start_pos
 	velocity = initial_velocity
@@ -21,6 +24,12 @@ func setup(start_pos: Vector3, initial_velocity: Vector3, base_damage: float, gr
 	# Broadcast gunshot noise if fired by the player
 	if shooter and shooter.has_method("emit_noise"):
 		shooter.emit_noise(32.0)
+		
+	# Inside bullet.gd -> setup(...)
+	if shooter and shooter.is_in_group("enemies"):
+		_collision_mask = 1 | 2 # World (Layer 1) + Player_Hurtbox (Layer 2)
+	else:
+		_collision_mask = 1 | 4 # World (Layer 1) + Enemy_Hurtbox (Layer 3)
 
 func _physics_process(delta: float) -> void:
 	_lifetime -= delta
@@ -34,12 +43,13 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(global_position, next_pos)
 	query.collide_with_areas = true
 	query.collide_with_bodies = true
-	query.collision_mask = 1 | 2 | 4
+	query.collision_mask = _collision_mask
 	if shooter:
 		query.exclude = [shooter.get_rid()]
 
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
 	if hit:
+		print("Bullet hit: ", hit.collider.name, " | shooter: ", shooter.name if shooter else "NONE")
 		var collider = hit.collider
 		if collider is HitboxComponent:
 			collider.apply_hit(damage)

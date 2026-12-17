@@ -1,6 +1,9 @@
 class_name WeaponManager
 extends Node
 
+signal ammo_changed(current: int, max_ammo: int, is_reloading: bool)
+signal fire_mode_changed(is_full_auto: bool)
+
 @export var weapon_data: WeaponData
 @export var bullet_scene: PackedScene
 @export var camera: Camera3D
@@ -20,6 +23,10 @@ var _recoil_offset: Vector3 = Vector3.ZERO
 var _recoil_rot_x: float = 0.0
 var _bob_time: float = 0.0
 
+var _muzzle_light: OmniLight3D = null
+var _muzzle_quad: MeshInstance3D = null
+var _muzzle_flash_timer: float = 0.0
+
 func _ready() -> void:
 	if camera:
 		_default_fov = camera.fov
@@ -28,12 +35,28 @@ func _ready() -> void:
 		is_auto_mode = weapon_data.is_automatic
 	if not muzzle_point and viewmodel:
 		muzzle_point = viewmodel.find_child("MuzzlePoint", true, false) as Marker3D
+	if muzzle_point:
+		_muzzle_light = muzzle_point.find_child("MuzzleLight", true, false) as OmniLight3D
+		_muzzle_quad = muzzle_point.find_child("MuzzleQuad", true, false) as MeshInstance3D
+
+	if weapon_data:
+		ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
+	fire_mode_changed.emit(is_auto_mode)
 
 func _process(delta: float) -> void:
 	if not weapon_data:
 		return
 
 	_fire_timer = maxf(0.0, _fire_timer - delta)
+
+	# Decay muzzle flash after 0.05s
+	if _muzzle_flash_timer > 0.0:
+		_muzzle_flash_timer -= delta
+		if _muzzle_flash_timer <= 0.0:
+			if _muzzle_light:
+				_muzzle_light.visible = false
+			if _muzzle_quad:
+				_muzzle_quad.visible = false
 
 	# 1. ADS Toggle (Right-Click hold)
 	is_ads = Input.is_action_pressed("ads") and not _is_reloading
@@ -45,6 +68,7 @@ func _process(delta: float) -> void:
 	if weapon_data.has_fire_mode_toggle and Input.is_action_just_pressed("fire_mode"):
 		is_auto_mode = not is_auto_mode
 		print("Fire Mode: ", "AUTO" if is_auto_mode else "SEMI")
+		fire_mode_changed.emit(is_auto_mode)
 
 	# 3. Viewmodel ADS lerping, walk bob, and recoil recovery
 	_update_viewmodel(delta)
@@ -66,6 +90,8 @@ func _process(delta: float) -> void:
 func _shoot() -> void:
 	_fire_timer = weapon_data.fire_interval
 	current_ammo -= 1
+	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
+	_trigger_muzzle_flash()
 
 	# 1. Raycast from exact center of camera to find what the crosshair is pointing at
 	var cam_origin := camera.global_position
@@ -83,7 +109,7 @@ func _shoot() -> void:
 	if hit:
 		aim_target = hit.position
 
-	# 2. Aim from MuzzlePoint toward aim_target; tighten spread by 50% while ADS
+	# 2. Aim from MuzzlePoint toward aim_target; tighten spread while ADS
 	var aim_dir := (aim_target - muzzle_point.global_position).normalized()
 	var effective_spread := weapon_data.spread_deg * (weapon_data.ads_spread_multiplier if is_ads else 1.0)
 	var spread_rad := deg_to_rad(effective_spread)
@@ -91,6 +117,9 @@ func _shoot() -> void:
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.y, randf_range(-spread_rad, spread_rad))
 
 	_play_sfx(weapon_data.sfx_fire, 0.05)
+	var player := get_parent()
+	if player and player.has_method("emit_noise"):
+		player.emit_noise(40.0) # Loud gunshot alerts bots across the zone
 
 	var bullet := bullet_scene.instantiate() as Bullet
 	get_tree().current_scene.add_child(bullet)
@@ -107,6 +136,17 @@ func _shoot() -> void:
 	_recoil_offset += Vector3(0.0, 0.012, 0.065) # Kick back along +Z and slightly up
 	_recoil_rot_x += deg_to_rad(3.5)
 
+func _trigger_muzzle_flash() -> void:
+	if _muzzle_light:
+		_muzzle_light.visible = true
+		_muzzle_light.light_energy = randf_range(3.5, 5.5)
+	if _muzzle_quad:
+		_muzzle_quad.visible = true
+		_muzzle_quad.rotation.z = randf_range(0.0, TAU)
+		var s := randf_range(0.85, 1.25)
+		_muzzle_quad.scale = Vector3(s, s, s)
+	_muzzle_flash_timer = 0.05
+
 func _update_viewmodel(delta: float) -> void:
 	if not viewmodel:
 		return
@@ -114,8 +154,8 @@ func _update_viewmodel(delta: float) -> void:
 	var base_pos := weapon_data.ads_position if is_ads else weapon_data.hip_position
 
 	# Subtle walk bob scaled by player horizontal speed (dampened while ADS)
-	var player := get_parent() as CharacterBody3D
 	var bob_offset := Vector3.ZERO
+	var player := get_parent() as CharacterBody3D
 	if player and player.is_on_floor():
 		var horiz_speed := Vector2(player.velocity.x, player.velocity.z).length()
 		if horiz_speed > 0.5:
@@ -133,10 +173,12 @@ func _update_viewmodel(delta: float) -> void:
 
 func _start_reload() -> void:
 	_is_reloading = true
+	ammo_changed.emit(current_ammo, weapon_data.magazine_size, true)
 	_play_sfx(weapon_data.sfx_reload, 0.03)
 	await get_tree().create_timer(weapon_data.reload_time).timeout
 	current_ammo = weapon_data.magazine_size
 	_is_reloading = false
+	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
 
 func _play_sfx(stream: AudioStream, pitch_jitter: float = 0.05) -> void:
 	if not weapon_audio or not stream:

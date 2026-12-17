@@ -14,6 +14,7 @@ extends CharacterBody3D
 @export var lean_distance: float = 0.45
 @export var lean_angle_deg: float = 4.5
 @export var lean_speed: float = 10.0
+@onready var camera: Camera3D = $HeadPivot/LeanPivot/Camera3D
 
 @onready var head_pivot: Node3D = $HeadPivot
 @onready var lean_pivot: Node3D = $HeadPivot/LeanPivot
@@ -26,13 +27,23 @@ extends CharacterBody3D
 @onready var respawn_button: Button = $HUD/DeathScreen/VBoxContainer/RespawnButton
 @onready var restart_button: Button = $HUD/DeathScreen/VBoxContainer/RestartButton
 
+@onready var ammo_label: Label = $HUD/AmmoLabel
+@onready var fire_mode_label: Label = $HUD/FireModeLabel
+
+@onready var weapon_manager: WeaponManager = $WeaponManager # Adjust path if different
+
+
 @export_group("Audio")
 @export var sfx_footstep: AudioStream
 @export var sfx_hurt: AudioStream
 
 @onready var player_audio: AudioStreamPlayer = $PlayerAudio
 
+@onready var damage_flash: ColorRect = $HUD/DamageFlash
+
 var _last_health: float = 100.0
+var _damage_flash_alpha: float = 0.0
+var _trauma: float = 0.0
 
 var _spawn_transform: Transform3D
 
@@ -56,6 +67,13 @@ func _ready() -> void:
 	death_screen.visible = false
 	_last_health = health.max_health
 	_on_health_changed(health.current_health, health.max_health)
+
+	if weapon_manager:
+		weapon_manager.ammo_changed.connect(_on_ammo_changed)
+		weapon_manager.fire_mode_changed.connect(_on_fire_mode_changed)
+		if weapon_manager.weapon_data:
+			_on_ammo_changed(weapon_manager.current_ammo, weapon_manager.weapon_data.magazine_size, false)
+		_on_fire_mode_changed(weapon_manager.is_auto_mode)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -134,11 +152,42 @@ func _physics_process(delta: float) -> void:
 			emit_noise(noise_radius)
 
 		_footstep_noise_timer = 0.32 if wants_sprint else (0.55 if is_crouching else 0.42)
+		
+	if damage_flash and _damage_flash_alpha > 0.0:
+		_damage_flash_alpha = maxf(0.0, _damage_flash_alpha - 2.6 * delta)
+		damage_flash.color.a = _damage_flash_alpha
+
+	if _trauma > 0.0:
+		_trauma = maxf(0.0, _trauma - 3.2 * delta)
+		var shake := _trauma * _trauma * 0.045
+		camera.rotation.z = randf_range(-shake, shake)
+		camera.rotation.x += randf_range(-shake, shake) * 0.4
+	else:
+		camera.rotation.z = lerpf(camera.rotation.z, 0.0, 12.0 * delta)
+		
+func _on_ammo_changed(current: int, max_ammo: int, is_reloading: bool) -> void:
+	if not ammo_label:
+		return
+	if is_reloading:
+		ammo_label.text = "RELOADING..."
+		ammo_label.modulate = Color(1.0, 0.78, 0.2)
+	else:
+		ammo_label.text = "%02d / %02d" % [current, max_ammo]
+		ammo_label.modulate = Color(1.0, 0.3, 0.25) if current <= 5 else Color(0.92, 0.92, 0.88)
+
+func _on_fire_mode_changed(is_full_auto: bool) -> void:
+	if not fire_mode_label:
+		return
+	fire_mode_label.text = "AUTO" if is_full_auto else "SEMI"
 	
 # health functions
-func _on_health_changed(current: float, _maximum: float) -> void:
+func _on_health_changed(current: float, max_hp: float) -> void:
 	if current < _last_health and current > 0.0:
+		var dmg := _last_health - current
+		var ratio := (dmg / max_hp) if max_hp > 0.0 else 0.0
 		_play_player_sfx(sfx_hurt, 0.06, 0.0)
+		_damage_flash_alpha = clampf(_damage_flash_alpha + 0.35 + ratio * 0.6, 0.0, 0.75)
+		_trauma = clampf(_trauma + 0.45 + ratio * 0.7, 0.0, 1.0)
 	_last_health = current
 
 	if health_label:

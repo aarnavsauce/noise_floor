@@ -4,10 +4,13 @@
 [ext_resource type="AudioStream" uid="uid://bjg3grjd0hnxv" path="res://audio/weapons/bullet_impact.wav" id="2_l3ktd"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_dqcar"]
-size = Vector3(0.03, 0.03, 0.25)
+size = Vector3(0.04, 0.04, 0.9)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fc8e7"]
-albedo_color = Color(1, 0.7870455, 0.253712, 1)
+albedo_color = Color(1, 0.8784314, 0.4, 1)
+emission_enabled = true
+emission = Color(1, 0.6666667, 0.13333334, 1)
+emission_energy_multiplier = 2.5
 
 [node name="Bullet" type="Node3D" unique_id=1714152058]
 script = ExtResource("1_fc8e7")
