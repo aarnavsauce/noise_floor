@@ -70,6 +70,9 @@ var _wander_target: Vector3 = Vector3.ZERO
 var _has_wander_target: bool = false
 var _wander_pause_timer: float = 0.0
 
+# investigation scan timer
+var _investigate_scan_timer: float = 0.0
+
 func _ready() -> void:
 	add_to_group("enemies")
 	health.died.connect(_on_died)
@@ -462,6 +465,8 @@ func _enter_state(new_state: State) -> void:
 		_set_crouch_visual(true)
 	else:
 		_set_crouch_visual(false)
+	if new_state == State.INVESTIGATE:
+		_investigate_scan_timer = 0.0
 
 func _find_best_cover(prefer_flank: bool, require_closer: bool = false) -> CoverNode:
 	var threat := blackboard.last_known_pos if blackboard else global_position
@@ -618,7 +623,8 @@ func hear_sound(sound_pos: Vector3) -> void:
 func _state_investigate(delta: float) -> void:
 	_state_timer += delta
 
-	if _should_rush():
+	# Only bum-rush if actually alerted in combat, not during a calm sound check
+	if blackboard and blackboard.is_alerted and _should_rush():
 		var target_pos: Vector3 = blackboard.last_known_pos
 		var dist := global_position.distance_to(target_pos)
 		_set_crouch_visual(false)
@@ -640,14 +646,20 @@ func _state_investigate(delta: float) -> void:
 			_enter_state(State.ENGAGE_COVER)
 		return
 
-	if global_position.distance_to(_investigate_pos) > 1.5 and _state_timer < 8.0:
-		_move_along_nav(_investigate_pos, walk_speed * 0.85, delta)
-	else:
-		velocity.x = lerpf(velocity.x, 0.0, 8.0 * delta)
-		velocity.z = lerpf(velocity.z, 0.0, 8.0 * delta)
-		rotate_y(sin(_state_timer * 2.0) * 1.1 * delta)
-		if _state_timer >= 4.0:
-			_enter_state(State.PATROL)
+	# Phase 1: Walk to the last known / sound position
+	var dist_to_spot := global_position.distance_to(_investigate_pos)
+	if dist_to_spot > 1.5 and _state_timer < 10.0:
+		_move_along_nav(_investigate_pos, walk_speed * 0.9, delta)
+		return
+
+	# Phase 2: Arrived — stop and sweep left/right for 4 full seconds
+	_investigate_scan_timer += delta
+	velocity.x = lerpf(velocity.x, 0.0, 8.0 * delta)
+	velocity.z = lerpf(velocity.z, 0.0, 8.0 * delta)
+	rotate_y(sin(_investigate_scan_timer * 2.2) * 1.4 * delta)
+
+	if _investigate_scan_timer >= 4.0:
+		_enter_state(State.PATROL)
 
 
 func _state_ambush_hold(delta: float) -> void:
