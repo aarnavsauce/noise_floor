@@ -48,6 +48,12 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not weapon_data:
 		return
+		
+	# Weapon switching
+	if Input.is_action_just_pressed("weapon_1"):
+		equip_weapon(0)
+	elif Input.is_action_just_pressed("weapon_2"):
+		equip_weapon(1)
 
 	_fire_timer = maxf(0.0, _fire_timer - delta)
 

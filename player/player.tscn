@@ -5,10 +5,11 @@
 [ext_resource type="Script" uid="uid://cq87cj0mh08n4" path="res://player/weapon_manager.gd" id="2_rkbax"]
 [ext_resource type="AudioStream" uid="uid://ceixq4ilybjwp" path="res://audio/player/hurt.wav" id="3_8t03j"]
 [ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="3_yw30f"]
-[ext_resource type="PackedScene" uid="uid://c4ir16t7dplop" path="res://weapons/models/ak_47v_2.tscn" id="4_8t03j"]
 [ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="4_qjkh3"]
 [ext_resource type="Script" uid="uid://ba3pefcudvknl" path="res://player/crosshair.gd" id="5_qjkh3"]
+[ext_resource type="Script" uid="uid://de3l2ghcro7dm" path="res://weapons/weapon_data.gd" id="6_2ieo8"]
 [ext_resource type="Script" uid="uid://b0deqvuby6b0q" path="res://core/components/health_component.gd" id="6_boad6"]
+[ext_resource type="Resource" uid="uid://dyre2wm5rnukn" path="res://weapons/pistol.tres" id="7_ebec5"]
 [ext_resource type="Script" uid="uid://fhegefxvf2be" path="res://core/components/hitbox_component.gd" id="7_rgyib"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xq1k7"]
@@ -44,19 +45,17 @@ current = true
 
 [node name="WeaponViewmodel" type="Node3D" parent="HeadPivot/LeanPivot" unique_id=390130061]
 
-[node name="ak47v1" parent="HeadPivot/LeanPivot/WeaponViewmodel" unique_id=1220097813 instance=ExtResource("4_8t03j")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-
 [node name="LeanCast" type="RayCast3D" parent="HeadPivot" unique_id=461611373]
 
 [node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "wall_ray", "muzzle_point", "viewmodel")]
 script = ExtResource("2_rkbax")
 weapon_data = ExtResource("3_yw30f")
+loadout = Array[ExtResource("6_2ieo8")]([ExtResource("7_ebec5"), ExtResource("3_yw30f")])
 bullet_scene = ExtResource("4_qjkh3")
 camera = NodePath("../HeadPivot/LeanPivot/Camera3D")
 wall_ray = NodePath("../HeadPivot/LeanPivot/Camera3D/WallRay")
-muzzle_point = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel/ak47v1/MuzzlePoint")
-viewmodel = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel/ak47v1")
+muzzle_point = NodePath("")
+viewmodel = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel")
 
 [node name="WeaponAudio" type="AudioStreamPlayer" parent="WeaponManager" unique_id=1832643375]
 
@@ -171,5 +170,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 shape = SubResource("CapsuleShape3D_hg6s5")
 
 [node name="PlayerAudio" type="AudioStreamPlayer" parent="." unique_id=931499043]
-
-[editable path="HeadPivot/LeanPivot/WeaponViewmodel/ak47v1"]

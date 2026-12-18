@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3 uid="uid://dyre2wm5rnukn"]
+
+[ext_resource type="Script" uid="uid://de3l2ghcro7dm" path="res://weapons/weapon_data.gd" id="1_f1n8n"]
+[ext_resource type="PackedScene" uid="uid://cgx4dsooa8ham" path="res://weapons/models/pistol.tscn" id="2_m7cpi"]
+[ext_resource type="AudioStream" uid="uid://be8o43yschkp7" path="res://audio/weapons/rifle_shot.wav" id="2_wsttc"]
+[ext_resource type="AudioStream" uid="uid://kfe8yi6aq814" path="res://audio/weapons/rifle_reload.wav" id="3_rosya"]
+
+[resource]
+script = ExtResource("1_f1n8n")
+weapon_name = "Pistol"
+magazine_size = 15
+sfx_fire = ExtResource("2_wsttc")
+sfx_reload = ExtResource("3_rosya")
+is_automatic = false
+has_fire_mode_toggle = false
+ads_position = Vector3(0, -0.075, -0.35)
+weapon_scene = ExtResource("2_m7cpi")
+barrel_length = 0.75
+metadata/_custom_type_script = "uid://de3l2ghcro7dm"

@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://de3l2ghcro7dm" path="res://weapons/weapon_data.gd" id="1_u3x0x"]
 [ext_resource type="AudioStream" uid="uid://be8o43yschkp7" path="res://audio/weapons/rifle_shot.wav" id="2_ur0ko"]
 [ext_resource type="AudioStream" uid="uid://kfe8yi6aq814" path="res://audio/weapons/rifle_reload.wav" id="3_74ttw"]
+[ext_resource type="PackedScene" uid="uid://c4ir16t7dplop" path="res://weapons/models/ak_47v_2.tscn" id="4_74ttw"]
 
 [resource]
 script = ExtResource("1_u3x0x")
@@ -10,4 +11,5 @@ sfx_fire = ExtResource("2_ur0ko")
 sfx_reload = ExtResource("3_74ttw")
 hip_position = Vector3(0.18, -0.17, -0.51)
 ads_position = Vector3(-0.005, -0.115, -0.08)
+weapon_scene = ExtResource("4_74ttw")
 metadata/_custom_type_script = "uid://de3l2ghcro7dm"

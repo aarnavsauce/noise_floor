@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://cgx4dsooa8ham"]
+
+[ext_resource type="PackedScene" uid="uid://deohyfx10ngmk" path="res://weapons/models/g17v2.glb" id="1_3gflj"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_bl42m"]
+size = Vector2(0.22, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cbhbw"]
+shading_mode = 0
+albedo_color = Color(1, 0.8666667, 0.46666667, 1)
+billboard_mode = 1
+
+[node name="Pistol" type="Node3D" unique_id=1147278482]
+
+[node name="g17v2" parent="." unique_id=1455293771 instance=ExtResource("1_3gflj")]
+
+[node name="MuzzlePoint" type="Marker3D" parent="." unique_id=990711860]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00010894984, 0.024348874, -0.27195856)
+
+[node name="MuzzleLight" type="OmniLight3D" parent="MuzzlePoint" unique_id=1392681141]
+visible = false
+light_color = Color(1, 0.6666667, 0.26666668, 1)
+light_energy = 4.5
+omni_range = 6.0
+
+[node name="MuzzleQuad" type="MeshInstance3D" parent="MuzzlePoint" unique_id=1890918329]
+visible = false
+mesh = SubResource("QuadMesh_bl42m")
+surface_material_override/0 = SubResource("StandardMaterial3D_cbhbw")
