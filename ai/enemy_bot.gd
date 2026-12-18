@@ -43,6 +43,8 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 @export var detection_speed_far: float = 0.65     # Suspicion/sec at max sight range (~1.5s)
 @export var suspicion_decay_rate: float = 0.45    # How fast suspicion cools down out of sight
 
+var _alert_sfx_cooldown: float = 0.0
+
 var _suspicion: float = 0.0
 var _sees_player_this_frame: bool = false
 
@@ -84,6 +86,10 @@ var _wander_pause_timer: float = 0.0
 
 # investigation scan timer
 var _investigate_scan_timer: float = 0.0
+var _investigate_phase: int = 0
+var _investigate_checks_left: int = 0
+var _investigate_anchor: Vector3 = Vector3.ZERO
+var _last_known_dir: Vector3 = Vector3.ZERO
 
 var _last_heard_shot_pos: Vector3 = Vector3.ZERO
 var _last_heard_shot_time: float = -10.0 # Seconds since engine start
@@ -97,6 +103,9 @@ func _ready() -> void:
 		blackboard = get_parent()
 
 func _physics_process(delta: float) -> void:
+	
+	if _alert_sfx_cooldown > 0.0:
+		_alert_sfx_cooldown -= delta
 	
 	if _muzzle_flash_timer > 0.0:
 		_muzzle_flash_timer -= delta
@@ -220,6 +229,12 @@ func _update_vision(delta: float) -> void:
 	_sees_player_this_frame = can_see
 
 	if can_see:
+		# Capture player movement direction (works in both stealth & active combat)
+		if "velocity" in _player:
+			var flat_vel := Vector3(_player.velocity.x, 0.0, _player.velocity.z)
+			if flat_vel.length_squared() > 0.25:
+				_last_known_dir = flat_vel.normalized()
+
 		# If already in active combat, keep blackboard updated immediately
 		if current_state != State.PATROL and current_state != State.INVESTIGATE:
 			_suspicion = 1.0
@@ -259,7 +274,39 @@ func _update_vision(delta: float) -> void:
 		if current_state == State.PATROL or current_state == State.INVESTIGATE:
 			_suspicion = maxf(0.0, _suspicion - suspicion_decay_rate * delta)
 
+func _pick_next_investigate_spot() -> Vector3:
+	var nav_map := nav_agent.get_navigation_map()
+	var best_spot := Vector3.ZERO
+	var best_score := -INF
 
+	# Prefer actual CoverNodes where a player would realistically duck/hide
+	for node in get_tree().get_nodes_in_group("cover_nodes"):
+		var cover := node as CoverNode
+		if not cover:
+			continue
+		var dist_from_anchor := _investigate_anchor.distance_to(cover.global_position)
+		if dist_from_anchor < 3.0 or dist_from_anchor > 13.0:
+			continue
+		# Don't re-check the exact spot we're already standing on
+		if global_position.distance_to(cover.global_position) < 2.5:
+			continue
+
+		var dir := (cover.global_position - _investigate_anchor).normalized()
+		var score := randf_range(0.0, 2.0) - dist_from_anchor * 0.15
+		if _last_known_dir.length_squared() > 0.1:
+			score += dir.dot(_last_known_dir) * 4.0
+
+		if score > best_score:
+			best_score = score
+			best_spot = cover.global_position
+
+	if best_score > -INF:
+		return NavigationServer3D.map_get_closest_point(nav_map, best_spot)
+
+	# Fallback: step outward along the NavMesh in the player's last known direction
+	var step_dir := _last_known_dir if _last_known_dir.length_squared() > 0.1 else Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0)).normalized()
+	var raw_target := _investigate_anchor + step_dir * randf_range(5.0, 9.0)
+	return NavigationServer3D.map_get_closest_point(nav_map, raw_target)
 # --- STATE 1: PATROL ---
 func _state_patrol(delta: float) -> void:
 	if blackboard and blackboard.is_alerted:
@@ -411,8 +458,14 @@ func _state_peek_and_fire(delta: float) -> void:
 		if current_cover:
 			current_cover.release(self)
 			current_cover = null
-		_investigate_pos = blackboard.last_known_pos
-		_enter_state(State.INVESTIGATE)
+		_set_crouch_visual(false)
+		if dist_to_threat > 2.5:
+			_move_along_nav(threat, sprint_speed, delta)
+		else:
+			_face_position(threat, delta)
+			velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+			velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+		_handle_burst_fire(threat, delta)
 		return
 
 	# --- 1. DESPERATION BUM-RUSH (Dying Enemy < 35% HP) ---
@@ -590,7 +643,9 @@ func _enter_state(new_state: State) -> void:
 
 	# Audio cues on state transition
 	if (prev_state == State.PATROL or prev_state == State.INVESTIGATE) and (new_state == State.ENGAGE_COVER or new_state == State.PEEK_AND_FIRE):
-		_play_3d(voice_player, sfx_alert, 0.06)
+		if _alert_sfx_cooldown <= 0.0:
+			_play_3d(voice_player, sfx_alert, 0.06)
+			_alert_sfx_cooldown = 4.0
 	elif new_state == State.RELOAD_COVER:
 		_play_3d(voice_player, sfx_reload, 0.06)
 
@@ -608,6 +663,9 @@ func _enter_state(new_state: State) -> void:
 		_set_crouch_visual(false)
 	if new_state == State.INVESTIGATE:
 		_investigate_scan_timer = 0.0
+		_investigate_phase = 0
+		_investigate_anchor = _investigate_pos
+		_investigate_checks_left = 2 if _is_lone_survivor() else 1
 
 func _find_best_cover(prefer_flank: bool, require_closer: bool = false) -> CoverNode:
 	var threat := blackboard.last_known_pos if blackboard else global_position
@@ -821,7 +879,7 @@ func hear_sound(sound_pos: Vector3) -> void:
 func _state_investigate(delta: float) -> void:
 	_state_timer += delta
 
-	# Only re-enter combat if we actually have direct eyes on the player
+	# Only re-enter combat if we actually have direct eyes on the player AND full suspicion
 	if _sees_player_this_frame and _suspicion >= 1.0:
 		if blackboard and blackboard.primary_engager == self:
 			_enter_state(State.PEEK_AND_FIRE)
@@ -829,15 +887,21 @@ func _state_investigate(delta: float) -> void:
 			_enter_state(State.ENGAGE_COVER)
 		return
 
-	# Phase 1: Walk to the last known / sound position
-	var dist_to_spot := global_position.distance_to(_investigate_pos)
-	if dist_to_spot > 1.5 and _state_timer < 10.0:
-		_move_along_nav(_investigate_pos, walk_speed * 0.9, delta)
+	var solo := _is_lone_survivor()
+
+	# Phase 0: Walk to the current investigation point
+	if _investigate_phase == 0:
+		var dist_to_spot := global_position.distance_to(_investigate_pos)
+		if dist_to_spot > 1.5 and _state_timer < 8.0:
+			_move_along_nav(_investigate_pos, walk_speed * (1.05 if solo else 0.9), delta)
+			return
+		_investigate_phase = 1
+		_investigate_scan_timer = 0.0
+		_state_timer = 0.0
 		return
 
-	# Phase 2: Arrived — stop and sweep left/right (wider & longer if lone survivor)
-	var solo := _is_lone_survivor()
-	var scan_duration := 6.5 if solo else 4.0
+	# Phase 1: Arrived — pause and sweep left/right
+	var scan_duration := 3.0 if solo else 2.0
 	var sweep_speed := 2.6 if solo else 2.2
 	var sweep_arc := 1.9 if solo else 1.4
 
@@ -847,6 +911,18 @@ func _state_investigate(delta: float) -> void:
 	rotate_y(sin(_investigate_scan_timer * sweep_speed) * sweep_arc * delta)
 
 	if _investigate_scan_timer >= scan_duration:
+		# If checks remain, expand search to a nearby CoverNode / forward lane
+		if _investigate_checks_left > 0:
+			_investigate_checks_left -= 1
+			_investigate_pos = _pick_next_investigate_spot()
+			_investigate_phase = 0
+			_investigate_scan_timer = 0.0
+			_state_timer = 0.0
+			# Clear last_known_dir after first use so the 2nd check fans out naturally
+			_last_known_dir = Vector3.ZERO
+			return
+
+		# All spots cleared — stand down to PATROL
 		if blackboard:
 			blackboard.is_alerted = false
 			blackboard.primary_engager = null
