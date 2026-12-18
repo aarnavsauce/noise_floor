@@ -11,5 +11,7 @@ sfx_fire = ExtResource("2_ur0ko")
 sfx_reload = ExtResource("3_74ttw")
 hip_position = Vector3(0.18, -0.17, -0.51)
 ads_position = Vector3(-0.005, -0.115, -0.08)
+ads_spread_deg = 0.4
+hip_spread_deg = 4.0
 weapon_scene = ExtResource("4_74ttw")
 metadata/_custom_type_script = "uid://de3l2ghcro7dm"

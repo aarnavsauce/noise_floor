@@ -161,10 +161,14 @@ func _physics_process(delta: float) -> void:
 
 	if Engine.get_physics_frames() % 60 == 0:
 		print(name, " | state=", State.keys()[current_state], " | pos=", global_position, " | vel=", velocity, " | floor=", is_on_floor())
+
+		
 	var sep := _get_separation_vector()
 	if sep.length_squared() > 0.001:
-		velocity.x += sep.x * separation_strength
-		velocity.z += sep.z * separation_strength
+		# Don't shove a bot off its claimed cover spot
+		var sep_mult := 0.2 if (current_cover and current_state in [State.PEEK_AND_FIRE, State.RELOAD_COVER, State.AMBUSH_HOLD]) else 1.0
+		velocity.x += sep.x * separation_strength * sep_mult
+		velocity.z += sep.z * separation_strength * sep_mult
 
 	move_and_slide()
 	_update_footsteps(delta)
@@ -427,7 +431,7 @@ func _is_exposed_to_player() -> bool:
 func _state_engage_cover(delta: float) -> void:
 	_state_timer += delta
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
-	
+
 	if _should_rush():
 		if current_cover:
 			current_cover.release(self)
@@ -435,7 +439,6 @@ func _state_engage_cover(delta: float) -> void:
 		_investigate_pos = blackboard.last_known_pos
 		_enter_state(State.INVESTIGATE)
 		return
-
 
 	# Abort cover run if taking too long (> 4.0s) or stalled at NavMesh edge / corner (> 0.8s)
 	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
@@ -448,7 +451,7 @@ func _state_engage_cover(delta: float) -> void:
 			current_cover = null
 		_reposition_cooldown = 4.0
 		_investigate_pos = threat
-		_enter_state(State.INVESTIGATE) # Walk directly to the player's last known position
+		_enter_state(State.INVESTIGATE)
 		return
 
 	# Support bots out of sight pivot straight into flanking instead of camping initial cover
@@ -456,6 +459,11 @@ func _state_engage_cover(delta: float) -> void:
 		_reposition_cooldown = 5.0
 		_enter_state(State.FLANK)
 		return
+
+	# Drop current cover FIRST if the player moved and compromised it
+	if current_cover and not _is_cover_physically_safe(current_cover, threat):
+		current_cover.release(self)
+		current_cover = null
 
 	if not current_cover or (not current_cover.is_available() and current_cover.occupant != self):
 		current_cover = _find_best_cover(false)
@@ -465,12 +473,10 @@ func _state_engage_cover(delta: float) -> void:
 	if not current_cover:
 		_enter_state(State.PEEK_AND_FIRE)
 		return
-		
-	if current_cover and not _is_cover_physically_safe(current_cover, threat):
-		current_cover.release(self)
-		current_cover = null
 
-	if global_position.distance_to(current_cover.global_position) < 0.95:
+	var flat_pos := Vector2(global_position.x, global_position.z)
+	var flat_cover := Vector2(current_cover.global_position.x, current_cover.global_position.z)
+	if flat_pos.distance_to(flat_cover) < 0.45:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
@@ -507,17 +513,7 @@ func _state_peek_and_fire(delta: float) -> void:
 	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
 	var dist_to_threat := global_position.distance_to(threat)
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
-	
-	# If our current cover is compromised (player has a clean shot on our crouched body), abandon it
-	if current_cover and _reposition_cooldown <= 0.0 and not _is_cover_physically_safe(current_cover, threat):
-		_last_failed_cover = current_cover
-		_failed_cover_timer = 5.0
-		current_cover.release(self)
-		current_cover = null
-		_reposition_cooldown = 2.5
-		_enter_state(State.FLANK)
-		return
-	
+
 	if _should_rush() and _sees_player_this_frame:
 		if current_cover:
 			current_cover.release(self)
@@ -550,7 +546,7 @@ func _state_peek_and_fire(delta: float) -> void:
 		return
 
 	_face_position(threat, delta)
-	
+
 	# Drop firing and immediately relocate if exposed while trying to hold cover
 	var cover_compromised := current_cover != null and not _is_cover_physically_safe(current_cover, threat)
 	var exposed_in_cover := current_cover != null and not _is_peeking and _is_exposed_to_player()
@@ -566,7 +562,7 @@ func _state_peek_and_fire(delta: float) -> void:
 		_enter_state(State.ENGAGE_COVER)
 		return
 
-# --- 2. OUT-OF-SIGHT ROLE SPLIT ---
+	# --- 2. OUT-OF-SIGHT ROLE SPLIT ---
 	if blackboard and blackboard.time_since_seen > 0.35:
 		if is_point_man and not _is_lone_survivor():
 			# Squad point-man holds cover if they have it, or grabs cover
@@ -587,7 +583,7 @@ func _state_peek_and_fire(delta: float) -> void:
 				_enter_state(State.FLANK)
 				return
 
-# Stop firing at empty air if target stays hidden: ambush briefly (4.5s-11s), then sweep & stand down
+	# Stop firing at empty air if target stays hidden: ambush briefly (4.5s-11s), then sweep & stand down
 	if blackboard and blackboard.time_since_seen > 4.5:
 		if blackboard.time_since_seen < 11.0 and current_cover != null:
 			_enter_state(State.AMBUSH_HOLD)
@@ -616,7 +612,8 @@ func _state_peek_and_fire(delta: float) -> void:
 			_reposition_cooldown = 6.0
 			_enter_state(State.FLANK)
 			return
-# If standing in the open and clearly visible, prioritize finding real cover over trading shots
+
+	# If standing in the open and clearly visible, prioritize finding real cover over trading shots
 	if current_cover == null and _is_exposed_to_player() and _reposition_cooldown <= 0.0:
 		var safe_cover := _find_best_cover(false)
 		if safe_cover:
@@ -624,7 +621,7 @@ func _state_peek_and_fire(delta: float) -> void:
 			_burst_remaining = 0
 			_enter_state(State.ENGAGE_COVER)
 			return
-			
+
 	# --- 3. NORMAL PEEK & SUPPRESS CYCLE ---
 	var cycle := fmod(_state_timer, 3.0)
 	var should_peek := cycle > 1.6 or current_cover == null or not current_cover.is_crouch_cover
@@ -638,8 +635,19 @@ func _state_peek_and_fire(delta: float) -> void:
 		_is_peeking = false
 		_set_crouch_visual(true)
 
-	velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
-	velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+	# Keep bot anchored tightly onto its CoverNode instead of drifting off
+	if current_cover:
+		var to_cover := current_cover.global_position - global_position
+		to_cover.y = 0.0
+		if to_cover.length() > 0.15:
+			velocity.x = lerpf(velocity.x, to_cover.x * 4.0, 10.0 * delta)
+			velocity.z = lerpf(velocity.z, to_cover.z * 4.0, 10.0 * delta)
+		else:
+			velocity.x = lerpf(velocity.x, 0.0, 12.0 * delta)
+			velocity.z = lerpf(velocity.z, 0.0, 12.0 * delta)
+	else:
+		velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
 
 	if _is_peeking:
 		_handle_burst_fire(threat, delta)
@@ -685,6 +693,11 @@ func _state_flank(delta: float) -> void:
 		_enter_state(State.PEEK_AND_FIRE)
 		return
 
+	# Drop current cover FIRST if the player moved and compromised it
+	if current_cover and not _is_cover_physically_safe(current_cover, threat):
+		current_cover.release(self)
+		current_cover = null
+
 	if not current_cover:
 		var need_closer := dist_to_threat > preferred_max_range
 		current_cover = _find_best_cover(true, need_closer)
@@ -701,7 +714,9 @@ func _state_flank(delta: float) -> void:
 			_enter_state(State.PEEK_AND_FIRE)
 			return
 
-	if global_position.distance_to(current_cover.global_position) < 0.95:
+	var flat_pos := Vector2(global_position.x, global_position.z)
+	var flat_cover := Vector2(current_cover.global_position.x, current_cover.global_position.z)
+	if flat_pos.distance_to(flat_cover) < 0.45:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
@@ -1057,9 +1072,21 @@ func _state_ambush_hold(delta: float) -> void:
 	var threat := blackboard.last_known_pos if blackboard else global_position
 	_face_position(threat, delta)
 	_set_crouch_visual(true)
-	velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
-	velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
-	
+
+	# Keep bot anchored tightly onto its CoverNode instead of drifting off
+	if current_cover:
+		var to_cover := current_cover.global_position - global_position
+		to_cover.y = 0.0
+		if to_cover.length() > 0.15:
+			velocity.x = lerpf(velocity.x, to_cover.x * 4.0, 10.0 * delta)
+			velocity.z = lerpf(velocity.z, to_cover.z * 4.0, 10.0 * delta)
+		else:
+			velocity.x = lerpf(velocity.x, 0.0, 12.0 * delta)
+			velocity.z = lerpf(velocity.z, 0.0, 12.0 * delta)
+	else:
+		velocity.x = lerpf(velocity.x, 0.0, 10.0 * delta)
+		velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
+
 	if _should_rush():
 		if current_cover:
 			current_cover.release(self)
@@ -1068,6 +1095,17 @@ func _state_ambush_hold(delta: float) -> void:
 			blackboard.primary_engager = null
 		_investigate_pos = blackboard.last_known_pos
 		_enter_state(State.INVESTIGATE)
+		return
+
+	# Bail out immediately if our ambush cover is compromised or the player can clearly see us
+	if current_cover and (not _is_cover_physically_safe(current_cover, threat) or _is_exposed_to_player()):
+		_last_failed_cover = current_cover
+		_failed_cover_timer = 6.0
+		current_cover.release(self)
+		current_cover = null
+		_set_crouch_visual(false)
+		_reposition_cooldown = 2.0
+		_enter_state(State.ENGAGE_COVER)
 		return
 
 	# 1. Player stepped back into sight -> open fire immediately

@@ -24,6 +24,10 @@ extends Resource
 @export var hip_position: Vector3 = Vector3(0.22, -0.22, -0.45)
 @export var ads_position: Vector3 = Vector3(0.0, -0.145, -0.35)
 
+@export_group("Accuracy")
+@export var ads_spread_deg: float = 0.35
+@export var hip_spread_deg: float = 3.2
+
 @export_group("Model")
 @export var weapon_scene: PackedScene # The weapon's .tscn (mesh + MuzzlePoint Marker3D)
 
