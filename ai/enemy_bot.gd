@@ -408,6 +408,22 @@ func _get_separation_vector() -> Vector3:
 	return push
 
 # --- STATE 2: ENGAGE COVER ---
+func _is_exposed_to_player() -> bool:
+	if not _player:
+		return false
+	var cam := get_viewport().get_camera_3d()
+	var player_eye := cam.global_position if cam else (_player.global_position + Vector3.UP * 1.45)
+	var bot_chest := global_position + Vector3.UP * 1.0
+
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(player_eye, bot_chest)
+	query.collision_mask = 1 # World geometry only
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+
+	# Empty hit means nothing is blocking the player's view of the bot's chest
+	return hit.is_empty()
+
 func _state_engage_cover(delta: float) -> void:
 	_state_timer += delta
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
@@ -449,12 +465,29 @@ func _state_engage_cover(delta: float) -> void:
 	if not current_cover:
 		_enter_state(State.PEEK_AND_FIRE)
 		return
+		
+	if current_cover and not _is_cover_physically_safe(current_cover, threat):
+		current_cover.release(self)
+		current_cover = null
 
 	if global_position.distance_to(current_cover.global_position) < 0.95:
 		_enter_state(State.PEEK_AND_FIRE)
 	else:
 		_move_along_nav(current_cover.global_position, sprint_speed, delta)
-		
+
+func _is_cover_physically_safe(cover: CoverNode, threat_pos: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var threat_eye := threat_pos + Vector3.UP * 1.45
+	var cover_body := cover.global_position + Vector3.UP * 0.9 # Crouched bot torso height
+
+	var query := PhysicsRayQueryParameters3D.create(threat_eye, cover_body)
+	query.collision_mask = 1 # World geometry only (walls, pillars, crates)
+	query.exclude = [get_rid()]
+	var hit := space.intersect_ray(query)
+
+	# Safe only if a wall/obstacle actually intercepts the ray before reaching the cover point
+	return not hit.is_empty()
+
 	
 func _get_squad_center() -> Vector3:
 	if not blackboard:
@@ -474,6 +507,16 @@ func _state_peek_and_fire(delta: float) -> void:
 	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
 	var dist_to_threat := global_position.distance_to(threat)
 	var is_point_man := blackboard != null and blackboard.primary_engager == self
+	
+	# If our current cover is compromised (player has a clean shot on our crouched body), abandon it
+	if current_cover and _reposition_cooldown <= 0.0 and not _is_cover_physically_safe(current_cover, threat):
+		_last_failed_cover = current_cover
+		_failed_cover_timer = 5.0
+		current_cover.release(self)
+		current_cover = null
+		_reposition_cooldown = 2.5
+		_enter_state(State.FLANK)
+		return
 	
 	if _should_rush() and _sees_player_this_frame:
 		if current_cover:
@@ -507,6 +550,21 @@ func _state_peek_and_fire(delta: float) -> void:
 		return
 
 	_face_position(threat, delta)
+	
+	# Drop firing and immediately relocate if exposed while trying to hold cover
+	var cover_compromised := current_cover != null and not _is_cover_physically_safe(current_cover, threat)
+	var exposed_in_cover := current_cover != null and not _is_peeking and _is_exposed_to_player()
+
+	if (cover_compromised or exposed_in_cover) and _reposition_cooldown <= 0.0:
+		_last_failed_cover = current_cover
+		_failed_cover_timer = 6.0
+		current_cover.release(self)
+		current_cover = null
+		_is_peeking = false
+		_burst_remaining = 0
+		_reposition_cooldown = 2.0
+		_enter_state(State.ENGAGE_COVER)
+		return
 
 # --- 2. OUT-OF-SIGHT ROLE SPLIT ---
 	if blackboard and blackboard.time_since_seen > 0.35:
@@ -558,7 +616,15 @@ func _state_peek_and_fire(delta: float) -> void:
 			_reposition_cooldown = 6.0
 			_enter_state(State.FLANK)
 			return
-
+# If standing in the open and clearly visible, prioritize finding real cover over trading shots
+	if current_cover == null and _is_exposed_to_player() and _reposition_cooldown <= 0.0:
+		var safe_cover := _find_best_cover(false)
+		if safe_cover:
+			_reposition_cooldown = 2.0
+			_burst_remaining = 0
+			_enter_state(State.ENGAGE_COVER)
+			return
+			
 	# --- 3. NORMAL PEEK & SUPPRESS CYCLE ---
 	var cycle := fmod(_state_timer, 3.0)
 	var should_peek := cycle > 1.6 or current_cover == null or not current_cover.is_crouch_cover
@@ -689,7 +755,7 @@ func _enter_state(new_state: State) -> void:
 		_investigate_checks_left = 2 if _is_lone_survivor() else 1
 
 func _find_best_cover(prefer_flank: bool, require_closer: bool = false) -> CoverNode:
-	var threat := blackboard.last_known_pos if blackboard else global_position
+	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
 	var current_threat_dist := global_position.distance_to(threat)
 	var best_node: CoverNode = null
 	var best_score := -INF
@@ -701,7 +767,11 @@ func _find_best_cover(prefer_flank: bool, require_closer: bool = false) -> Cover
 		var dist := global_position.distance_to(cover.global_position)
 		if dist > 30.0 or dist < 1.5:
 			continue
+
+		# 1. Must face away from threat AND physically block a ray from the player's eye height
 		if not cover.protects_from(threat):
+			continue
+		if not _is_cover_physically_safe(cover, threat):
 			continue
 
 		var new_threat_dist := cover.global_position.distance_to(threat)

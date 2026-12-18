@@ -136,7 +136,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9634795, 1.6975098, -1.813
 script = ExtResource("5_bcf4f")
 
 [node name="EnemyBot" parent="SquadAlpha" unique_id=460729896 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 1.6406064, 1.6975884, -3.491893)
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 10.387104, 1.6975884, -10.633581)
+
+[node name="EnemyBot6" parent="SquadAlpha" unique_id=592213985 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 10.387104, 1.6975884, 2.003518)
 
 [node name="EnemyBot2" parent="SquadAlpha" unique_id=1777698681 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1564043, 1.6975884, 1.6316671)

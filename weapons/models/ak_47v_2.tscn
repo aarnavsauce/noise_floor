@@ -97,6 +97,7 @@ albedo_color = Color(1, 0.8666667, 0.46666667, 1)
 billboard_mode = 1
 
 [node name="ak47v1" type="Node3D" unique_id=1220097813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.14, -0.196, -0.489)
 
 [node name="Cube_005_Material_001_0" type="MeshInstance3D" parent="." unique_id=1782321018]
 transform = Transform3D(0.9924259, 0.118686676, 0.031690154, -0.11677459, 0.9915452, -0.056583036, -0.03813789, 0.052453853, 0.9978946, -0.2129767, -0.7854199, 0)
