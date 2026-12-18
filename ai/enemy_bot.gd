@@ -626,11 +626,11 @@ func _state_flank(delta: float) -> void:
 		if current_cover:
 			current_cover.claim(self)
 		elif need_closer or (blackboard and blackboard.time_since_seen > 0.5 and dist_to_threat > 3.5):
-			_move_along_nav(threat, sprint_speed if _is_desperate() else walk_speed, delta)
+			_move_along_nav(threat, sprint_speed if _is_desperate() else sprint_speed * 0.85, delta)
 			return
 		else:
 			if not _sees_player_this_frame and dist_to_threat > 3.0:
-				_move_along_nav(threat, walk_speed * 1.15, delta)
+				_move_along_nav(threat, sprint_speed * 0.85, delta)
 				return
 			_enter_state(State.PEEK_AND_FIRE)
 			return
@@ -830,10 +830,42 @@ func _on_damaged(_current: float, _maximum: float) -> void:
 	if current_state == State.PATROL or current_state == State.ENGAGE_COVER:
 		_enter_state(State.PEEK_AND_FIRE)
 		
-func hear_sound(sound_pos: Vector3) -> void:
+func hear_sound(sound_pos: Vector3, is_gunshot: bool = true) -> void:
 	if health.current_health <= 0.0:
 		return
 
+	var dist := global_position.distance_to(sound_pos)
+
+	# --- SOFT SOUND: Player Footsteps ---
+	if not is_gunshot:
+		match current_state:
+			State.PATROL:
+				# Nudge suspicion up and go check the noise
+				_suspicion = maxf(_suspicion, 0.5)
+				_investigate_pos = sound_pos
+				_enter_state(State.INVESTIGATE)
+			State.INVESTIGATE:
+				# Update target to where the footsteps are coming from right now
+				_investigate_pos = sound_pos
+				_investigate_anchor = sound_pos
+				_investigate_phase = 0
+				_state_timer = 0.0
+			State.ENGAGE_COVER, State.PEEK_AND_FIRE, State.AMBUSH_HOLD:
+				# If the player is walking/sprinting close behind or around cover, turn & react
+				if dist <= 12.0:
+					if blackboard:
+						blackboard.last_known_pos = sound_pos
+					if current_cover and not current_cover.protects_from(sound_pos):
+						current_cover.release(self)
+						current_cover = null
+						if blackboard and blackboard.primary_engager == self:
+							blackboard.primary_engager = null
+						_reposition_cooldown = 0.0
+						_investigate_pos = sound_pos
+						_enter_state(State.FLANK)
+		return
+
+	# --- LOUD SOUND: Gunshots ---
 	# Capture old position BEFORE overwriting blackboard.last_known_pos
 	var prev_known := blackboard.last_known_pos if blackboard else _investigate_pos
 	var player_moved := prev_known.distance_to(sound_pos) > 3.5
@@ -858,7 +890,6 @@ func hear_sound(sound_pos: Vector3) -> void:
 		_enter_state(State.FLANK)
 		return
 
-	var dist := global_position.distance_to(sound_pos)
 	var solo := _is_lone_survivor()
 
 	# Lone survivor treats gunfire as tactical intel instead of just wandering over
@@ -914,7 +945,8 @@ func _state_investigate(delta: float) -> void:
 	if _investigate_phase == 0:
 		var dist_to_spot := global_position.distance_to(_investigate_pos)
 		if dist_to_spot > 1.5 and _state_timer < 8.0:
-			_move_along_nav(_investigate_pos, walk_speed * (1.05 if solo else 0.9), delta)
+			var move_spd := sprint_speed * 0.78 if (blackboard and blackboard.is_alerted) else walk_speed * (1.05 if solo else 0.9)
+			_move_along_nav(_investigate_pos, move_spd, delta)
 			return
 		_investigate_phase = 1
 		_investigate_scan_timer = 0.0

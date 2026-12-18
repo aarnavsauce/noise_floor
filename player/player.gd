@@ -105,7 +105,7 @@ func _physics_process(delta: float) -> void:
 		_capsule.height = lerpf(_capsule.height, target_cap_h, 12.0 * delta)
 		collision_shape.position.y = _capsule.height * 0.5
 
-	# 3. Movement speed & input
+# 3. Movement speed & input
 	var speed := walk_speed
 	if is_crouching:
 		speed = crouch_speed
@@ -114,9 +114,8 @@ func _physics_process(delta: float) -> void:
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var wish_dir := (transform.basis * Vector3(input_dir.x, 0.0, input_dir.y)).normalized()
-	var wm := find_child("WeaponManager", true, false) as WeaponManager
-	if wm and wm.is_ads:
-		speed *= 0.65	
+	if weapon_manager and weapon_manager.is_ads:
+		speed *= 0.65
 
 	velocity.x = lerpf(velocity.x, wish_dir.x * speed, acceleration * delta)
 	velocity.z = lerpf(velocity.z, wish_dir.z * speed, acceleration * delta)
@@ -148,8 +147,8 @@ func _physics_process(delta: float) -> void:
 
 		# Only alert nearby enemies when upright (crouching stays silent to AI)
 		if not is_crouching:
-			var noise_radius := 7.5 if wants_sprint else 2.5
-			emit_noise(noise_radius)
+			var noise_radius := 14.0 if wants_sprint else 7.5
+			emit_noise(noise_radius, false)
 
 		_footstep_noise_timer = 0.32 if wants_sprint else (0.55 if is_crouching else 0.42)
 		
@@ -214,10 +213,10 @@ func _on_respawn_pressed() -> void:
 		blackboard.primary_engager = null
 		
 # noise functions
-func emit_noise(radius: float) -> void:
+func emit_noise(radius: float, is_gunshot: bool = true) -> void:
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
 		if enemy is EnemyBot and enemy.global_position.distance_to(global_position) <= radius:
-			enemy.hear_sound(global_position)
+			enemy.hear_sound(global_position, is_gunshot)
 
 # play player sfx
 func _play_player_sfx(stream: AudioStream, pitch_jitter: float = 0.08, volume_db: float = 0.0) -> void:
