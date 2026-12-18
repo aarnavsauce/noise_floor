@@ -23,6 +23,8 @@ enum State { PATROL, INVESTIGATE, ENGAGE_COVER, PEEK_AND_FIRE, RELOAD_COVER, AMB
 @export var sfx_reload: AudioStream
 @export var sfx_hurt: AudioStream
 @export var sfx_death: AudioStream
+@export var sfx_footstep: AudioStream
+var _footstep_timer: float = 0.0
 
 var _ammo_in_mag: int = 12
 var _investigate_pos: Vector3 = Vector3.ZERO
@@ -59,6 +61,7 @@ var _sees_player_this_frame: bool = false
 
 @onready var voice_player: AudioStreamPlayer3D = $VoicePlayer
 @onready var weapon_player: AudioStreamPlayer3D = $WeaponPlayer
+@onready var footstep_player: AudioStreamPlayer3D = $FootstepPlayer
 
 @onready var _muzzle_light: OmniLight3D = muzzle.find_child("MuzzleLight", true, false) as OmniLight3D
 @onready var _muzzle_quad: MeshInstance3D = muzzle.find_child("MuzzleQuad", true, false) as MeshInstance3D
@@ -164,6 +167,7 @@ func _physics_process(delta: float) -> void:
 		velocity.z += sep.z * separation_strength
 
 	move_and_slide()
+	_update_footsteps(delta)
 	
 	
 	
@@ -273,6 +277,23 @@ func _update_vision(delta: float) -> void:
 		# Cool down suspicion when out of sight
 		if current_state == State.PATROL or current_state == State.INVESTIGATE:
 			_suspicion = maxf(0.0, _suspicion - suspicion_decay_rate * delta)
+			
+func _update_footsteps(delta: float) -> void:
+	if not is_on_floor():
+		return
+
+	var horiz_speed := Vector2(velocity.x, velocity.z).length()
+	if horiz_speed < 0.8:
+		_footstep_timer = 0.1 # Short lead-in so the first step plays promptly when moving
+		return
+
+	_footstep_timer -= delta
+	if _footstep_timer <= 0.0:
+		# Faster steps & slightly louder volume when sprinting/flanking
+		var is_sprinting := horiz_speed > walk_speed * 1.15
+		footstep_player.volume_db = 0.0 if is_sprinting else -6.0
+		_play_3d(footstep_player, sfx_footstep, 0.12)
+		_footstep_timer = 0.30 if is_sprinting else 0.48
 
 func _pick_next_investigate_spot() -> Vector3:
 	var nav_map := nav_agent.get_navigation_map()

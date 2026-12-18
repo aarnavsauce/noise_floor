@@ -23,3 +23,12 @@ extends Resource
 @export var ads_spread_multiplier: float = 0.5
 @export var hip_position: Vector3 = Vector3(0.22, -0.22, -0.45)
 @export var ads_position: Vector3 = Vector3(0.0, -0.145, -0.35)
+
+@export_group("Model")
+@export var weapon_scene: PackedScene # The weapon's .tscn (mesh + MuzzlePoint Marker3D)
+
+@export_group("Wall Clearance")
+@export var barrel_length: float = 1.25                  # Raycast reach (e.g. 0.75 pistol, 1.25 AK-74)
+@export var pullback_pos: Vector3 = Vector3(0.0, -0.12, 0.25)
+@export var pullback_rot_deg: Vector3 = Vector3(35.0, 0.0, 0.0) # Tilt barrel upward
+@export var block_fire_threshold: float = 0.75           # 0.0-1.0 push ratio before blocking shots

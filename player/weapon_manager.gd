@@ -3,10 +3,13 @@ extends Node
 
 signal ammo_changed(current: int, max_ammo: int, is_reloading: bool)
 signal fire_mode_changed(is_full_auto: bool)
+signal weapon_switched(weapon_name: String)
 
-@export var weapon_data: WeaponData
+@export var weapon_data: WeaponData # Fallback single weapon
+@export var loadout: Array[WeaponData] = [] # Drag pistol.tres, ak74.tres, etc. here
 @export var bullet_scene: PackedScene
 @export var camera: Camera3D
+@export var wall_ray: RayCast3D # Child of Camera3D, pointing along -Z (mask = 1)
 @export var muzzle_point: Marker3D
 @export var viewmodel: Node3D # Assign LeanPivot/WeaponViewmodel in Inspector
 
@@ -15,6 +18,8 @@ signal fire_mode_changed(is_full_auto: bool)
 var current_ammo: int
 var is_auto_mode: bool = true
 var is_ads: bool = false
+var current_index: int = 0
+var wall_push_t: float = 0.0 # 0.0 = clear, 1.0 = pressed flat against wall
 
 var _fire_timer: float = 0.0
 var _is_reloading: bool = false
@@ -22,6 +27,8 @@ var _default_fov: float = 75.0
 var _recoil_offset: Vector3 = Vector3.ZERO
 var _recoil_rot_x: float = 0.0
 var _bob_time: float = 0.0
+var _weapon_instance: Node3D = null
+var _ammo_per_weapon: Dictionary = {} # Preserves mag count when swapping
 
 var _muzzle_light: OmniLight3D = null
 var _muzzle_quad: MeshInstance3D = null
@@ -30,18 +37,13 @@ var _muzzle_flash_timer: float = 0.0
 func _ready() -> void:
 	if camera:
 		_default_fov = camera.fov
-	if weapon_data:
-		current_ammo = weapon_data.magazine_size
-		is_auto_mode = weapon_data.is_automatic
-	if not muzzle_point and viewmodel:
-		muzzle_point = viewmodel.find_child("MuzzlePoint", true, false) as Marker3D
-	if muzzle_point:
-		_muzzle_light = muzzle_point.find_child("MuzzleLight", true, false) as OmniLight3D
-		_muzzle_quad = muzzle_point.find_child("MuzzleQuad", true, false) as MeshInstance3D
 
-	if weapon_data:
-		ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
-	fire_mode_changed.emit(is_auto_mode)
+	# If loadout is empty, wrap your single weapon_data so existing scenes still work
+	if loadout.is_empty() and weapon_data:
+		loadout.append(weapon_data)
+
+	if loadout.size() > 0:
+		equip_weapon(0)
 
 func _process(delta: float) -> void:
 	if not weapon_data:
@@ -58,8 +60,12 @@ func _process(delta: float) -> void:
 			if _muzzle_quad:
 				_muzzle_quad.visible = false
 
+	# 0. Wall-proximity check (runs before ADS so tight walls drop ADS naturally)
+	_update_wall_ray()
+	var is_blocked_by_wall := wall_push_t >= weapon_data.block_fire_threshold
+
 	# 1. ADS Toggle (Right-Click hold)
-	is_ads = Input.is_action_pressed("ads") and not _is_reloading
+	is_ads = Input.is_action_pressed("ads") and not _is_reloading and not is_blocked_by_wall
 	if camera:
 		var target_fov := weapon_data.ads_fov if is_ads else _default_fov
 		camera.fov = lerpf(camera.fov, target_fov, 12.0 * delta)
@@ -70,7 +76,7 @@ func _process(delta: float) -> void:
 		print("Fire Mode: ", "AUTO" if is_auto_mode else "SEMI")
 		fire_mode_changed.emit(is_auto_mode)
 
-	# 3. Viewmodel ADS lerping, walk bob, and recoil recovery
+	# 3. Viewmodel ADS lerping, walk bob, recoil recovery, and wall pullback
 	_update_viewmodel(delta)
 
 	if _is_reloading:
@@ -81,15 +87,67 @@ func _process(delta: float) -> void:
 		return
 
 	var wants_fire := Input.is_action_pressed("fire") if is_auto_mode else Input.is_action_just_pressed("fire")
-	if wants_fire and _fire_timer <= 0.0:
+	if wants_fire and _fire_timer <= 0.0 and not is_blocked_by_wall:
 		if current_ammo > 0:
 			_shoot()
 		else:
 			_start_reload()
 
+func equip_weapon(index: int) -> void:
+	if index < 0 or index >= loadout.size():
+		return
+	if _weapon_instance and index == current_index:
+		return
+
+	# Save current mag count before swapping away
+	if weapon_data:
+		_ammo_per_weapon[current_index] = current_ammo
+
+	_is_reloading = false
+	current_index = index
+	weapon_data = loadout[index]
+
+	# Restore saved mag or start full
+	current_ammo = _ammo_per_weapon.get(index, weapon_data.magazine_size)
+	is_auto_mode = weapon_data.is_automatic
+
+	# Swap the 3D model if this WeaponData has a weapon_scene
+	if weapon_data.weapon_scene and viewmodel:
+		if _weapon_instance:
+			_weapon_instance.queue_free()
+		_weapon_instance = weapon_data.weapon_scene.instantiate() as Node3D
+		viewmodel.add_child(_weapon_instance)
+		muzzle_point = _weapon_instance.find_child("MuzzlePoint", true, false) as Marker3D
+	elif not muzzle_point and viewmodel:
+		muzzle_point = viewmodel.find_child("MuzzlePoint", true, false) as Marker3D
+
+	if muzzle_point:
+		_muzzle_light = muzzle_point.find_child("MuzzleLight", true, false) as OmniLight3D
+		_muzzle_quad = muzzle_point.find_child("MuzzleQuad", true, false) as MeshInstance3D
+
+	if wall_ray:
+		wall_ray.target_position = Vector3(0.0, 0.0, -weapon_data.barrel_length)
+
+	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
+	fire_mode_changed.emit(is_auto_mode)
+	weapon_switched.emit(weapon_data.weapon_name)
+
+func _update_wall_ray() -> void:
+	if not wall_ray or not wall_ray.is_colliding():
+		wall_push_t = 0.0
+		return
+
+	var hit_dist := wall_ray.global_position.distance_to(wall_ray.get_collision_point())
+	var max_dist := absf(wall_ray.target_position.z)
+	if max_dist > 0.001:
+		wall_push_t = clampf(1.0 - (hit_dist / max_dist), 0.0, 1.0)
+	else:
+		wall_push_t = 0.0
+
 func _shoot() -> void:
 	_fire_timer = weapon_data.fire_interval
 	current_ammo -= 1
+	_ammo_per_weapon[current_index] = current_ammo
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
 	_trigger_muzzle_flash()
 
@@ -119,7 +177,7 @@ func _shoot() -> void:
 	_play_sfx(weapon_data.sfx_fire, 0.05)
 	var player := get_parent()
 	if player and player.has_method("emit_noise"):
-		player.emit_noise(40.0) # Loud gunshot alerts bots across the zone
+		player.emit_noise(40.0)
 
 	var bullet := bullet_scene.instantiate() as Bullet
 	get_tree().current_scene.add_child(bullet)
@@ -133,7 +191,7 @@ func _shoot() -> void:
 
 	# 3. Camera kick + viewmodel kickback
 	camera.get_parent().get_parent().rotate_x(deg_to_rad(weapon_data.recoil_pitch_deg))
-	_recoil_offset += Vector3(0.0, 0.012, 0.065) # Kick back along +Z and slightly up
+	_recoil_offset += Vector3(0.0, 0.012, 0.065)
 	_recoil_rot_x += deg_to_rad(3.5)
 
 func _trigger_muzzle_flash() -> void:
@@ -168,15 +226,31 @@ func _update_viewmodel(delta: float) -> void:
 	_recoil_offset = _recoil_offset.lerp(Vector3.ZERO, 14.0 * delta)
 	_recoil_rot_x = lerpf(_recoil_rot_x, 0.0, 14.0 * delta)
 
-	viewmodel.position = viewmodel.position.lerp(base_pos + bob_offset + _recoil_offset, 12.0 * delta)
-	viewmodel.rotation.x = lerpf(viewmodel.rotation.x, _recoil_rot_x, 14.0 * delta)
+	# Option 2: Wall pullback position & rotation layered on top of ADS/hip/bob/recoil
+	var wall_pos := weapon_data.pullback_pos * wall_push_t
+	var wall_rot := Vector3(
+		deg_to_rad(weapon_data.pullback_rot_deg.x),
+		deg_to_rad(weapon_data.pullback_rot_deg.y),
+		deg_to_rad(weapon_data.pullback_rot_deg.z)
+	) * wall_push_t
+
+	var target_pos := base_pos + bob_offset + _recoil_offset + wall_pos
+	var target_rot := Vector3(_recoil_rot_x, 0.0, 0.0) + wall_rot
+
+	viewmodel.position = viewmodel.position.lerp(target_pos, 12.0 * delta)
+	viewmodel.rotation = viewmodel.rotation.lerp(target_rot, 14.0 * delta)
 
 func _start_reload() -> void:
 	_is_reloading = true
+	var reloading_index := current_index
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size, true)
 	_play_sfx(weapon_data.sfx_reload, 0.03)
 	await get_tree().create_timer(weapon_data.reload_time).timeout
+	# If player swapped weapons mid-reload, don't overwrite the new weapon's ammo
+	if not _is_reloading or current_index != reloading_index:
+		return
 	current_ammo = weapon_data.magazine_size
+	_ammo_per_weapon[current_index] = current_ammo
 	_is_reloading = false
 	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
 
