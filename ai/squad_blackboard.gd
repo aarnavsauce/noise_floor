@@ -5,6 +5,7 @@ var is_alerted: bool = false
 var last_known_pos: Vector3 = Vector3.ZERO
 var time_since_seen: float = 0.0
 var primary_engager: Node3D = null
+var last_known_dir: Vector3 = Vector3.ZERO
 
 func reset() -> void:
 	is_alerted = false

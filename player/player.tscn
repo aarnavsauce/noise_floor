@@ -11,10 +11,19 @@
 [ext_resource type="Script" uid="uid://b0deqvuby6b0q" path="res://core/components/health_component.gd" id="6_boad6"]
 [ext_resource type="Resource" uid="uid://dyre2wm5rnukn" path="res://weapons/pistol.tres" id="7_ebec5"]
 [ext_resource type="Script" uid="uid://fhegefxvf2be" path="res://core/components/hitbox_component.gd" id="7_rgyib"]
+[ext_resource type="Shader" uid="uid://6gor7vwxffkk" path="res://shader/retro_post.gdshader" id="10_ebec5"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xq1k7"]
 radius = 0.4
 height = 1.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yllr7"]
+shader = ExtResource("10_ebec5")
+shader_parameter/color_levels = 4.0
+shader_parameter/dither_strength = 0.999999977648
+shader_parameter/dither_pixel_scale = 1.0
+shader_parameter/grain_strength = 0.025
+shader_parameter/contrast = 1.05
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hg6s5"]
 radius = 0.42
@@ -85,39 +94,6 @@ grow_vertical = 0
 offset_transform_enabled = true
 theme_override_font_sizes/font_size = 16
 
-[node name="DeathScreen" type="ColorRect" parent="HUD" unique_id=898187339]
-process_mode = 3
-visible = false
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-color = Color(0, 0, 0, 0.003921569)
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HUD/DeathScreen" unique_id=1353362387]
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -20.0
-offset_top = -20.0
-offset_right = 20.0
-offset_bottom = 20.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="KilledLabel" type="Label" parent="HUD/DeathScreen/VBoxContainer" unique_id=979552884]
-layout_mode = 2
-text = "KIA - SIGNAL LOST"
-
-[node name="RestartButton" type="Button" parent="HUD/DeathScreen/VBoxContainer" unique_id=1734399821]
-layout_mode = 2
-focus_mode = 0
-text = "Restart Zone"
-
 [node name="AmmoLabel" type="Label" parent="HUD" unique_id=1264972583]
 anchors_preset = 3
 anchor_left = 1.0
@@ -165,6 +141,53 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.92947316, 0.3133042, 0.24780053, 0)
+
+[node name="DeathCanvasLayer" type="CanvasLayer" parent="." unique_id=1067889988]
+layer = 20
+
+[node name="DeathScreen" type="ColorRect" parent="DeathCanvasLayer" unique_id=898187339]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.003921569)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DeathCanvasLayer/DeathScreen" unique_id=1353362387]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="KilledLabel" type="Label" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=979552884]
+layout_mode = 2
+text = "KIA - SIGNAL LOST"
+
+[node name="RestartButton" type="Button" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=1734399821]
+layout_mode = 2
+focus_mode = 0
+text = "Restart Zone"
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=522589018]
+
+[node name="DitherOverlay" type="ColorRect" parent="PostProcessLayer" unique_id=1432243377]
+material = SubResource("ShaderMaterial_yllr7")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 
 [node name="HealthComponent" type="Node" parent="." unique_id=745474343]
 script = ExtResource("6_boad6")

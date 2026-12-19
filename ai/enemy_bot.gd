@@ -17,6 +17,10 @@ enum State { PATROL, INVESTIGATE, ENGAGE_COVER, PEEK_AND_FIRE, RELOAD_COVER, AMB
 @export var mag_size: int = 12
 @export var reload_time: float = 2.1
 
+
+@export var first_shot_spread_mult: float = 2.4 # First round of a burst goes wider
+var _is_first_burst_shot: bool = true
+
 @export_group("Audio")
 @export var sfx_fire: AudioStream
 @export var sfx_alert: AudioStream
@@ -208,6 +212,7 @@ func _update_vision(delta: float) -> void:
 
 	var to_player := head_pos - eye_pos
 	var dist := to_player.length()
+	var _prev_seen_pos: Vector3 = Vector3.ZERO
 
 	var effective_sight_range := sight_range * (1.2 if solo else 1.0)
 	if "is_crouching" in _player and _player.is_crouching:
@@ -253,6 +258,14 @@ func _update_vision(delta: float) -> void:
 			var flat_vel := Vector3(_player.velocity.x, 0.0, _player.velocity.z)
 			if flat_vel.length_squared() > 0.25:
 				_last_known_dir = flat_vel.normalized()
+		if _prev_seen_pos != Vector3.ZERO:
+			var move_delta := _player.global_position - _prev_seen_pos
+			move_delta.y = 0.0
+			if move_delta.length_squared() > 0.04:
+				_last_known_dir = move_delta.normalized()
+		_prev_seen_pos = _player.global_position
+		if blackboard:
+			blackboard.last_known_dir = _last_known_dir
 
 		# If already in active combat, keep blackboard updated immediately
 		if current_state != State.PATROL and current_state != State.INVESTIGATE:
@@ -514,6 +527,39 @@ func _is_cover_physically_safe(cover: CoverNode, threat_pos: Vector3) -> bool:
 
 	# Safe only if a wall/obstacle actually intercepts the ray before reaching the cover point
 	return not hit.is_empty()
+	
+func _find_safe_cover_from(threat_pos: Vector3, exclude_cover: CoverNode = null) -> CoverNode:
+	var best_cover: CoverNode = null
+	var best_score: float = INF
+
+	for node: Node in get_tree().get_nodes_in_group("cover_nodes"):
+		var cover := node as CoverNode
+		if not cover or cover == exclude_cover or cover == _last_failed_cover:
+			continue
+		if not cover.is_available():
+			continue
+
+		if not cover.protects_from(threat_pos):
+			continue
+		if not _is_cover_physically_safe(cover, threat_pos):
+			continue
+
+		var dist_to_me := global_position.distance_to(cover.global_position)
+		var dist_to_threat := threat_pos.distance_to(cover.global_position)
+		var score := dist_to_me - minf(dist_to_threat, 14.0) * 0.4
+		if score < best_score:
+			best_score = score
+			best_cover = cover
+
+	return best_cover
+
+func _has_line_of_sight(from_pos: Vector3, to_pos: Vector3) -> bool:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsRayQueryParameters3D.create(from_pos, to_pos)
+	query.collision_mask = 1 # World/walls layer only
+	query.exclude = [self]
+	var hit := space.intersect_ray(query)
+	return hit.is_empty() # True if nothing blocked the ray
 
 	
 func _get_squad_center() -> Vector3:
@@ -548,6 +594,27 @@ func _state_peek_and_fire(delta: float) -> void:
 			velocity.z = lerpf(velocity.z, 0.0, 10.0 * delta)
 		_handle_burst_fire(threat, delta)
 		return
+		
+	# --- 0. PRIORITY: Getting shot from a blind angle (cannot see player) ---
+	if not _sees_player_this_frame and _is_exposed_to_player() and _reposition_cooldown <= 0.0:
+		if current_cover:
+			_last_failed_cover = current_cover
+			_failed_cover_timer = 6.0
+			current_cover.release(self)
+			current_cover = null
+		_is_peeking = false
+		_burst_remaining = 0
+		_set_crouch_visual(false)
+		_reposition_cooldown = 2.0
+
+		var safe_cover := _find_safe_cover_from(threat, _last_failed_cover)
+		if safe_cover:
+			current_cover = safe_cover
+			current_cover.claim(self)
+			_enter_state(State.ENGAGE_COVER)
+		else:
+			_enter_state(State.FLANK)
+		return
 
 	# --- 1. DESPERATION BUM-RUSH (Dying Enemy < 35% HP) ---
 	if _is_desperate():
@@ -570,7 +637,7 @@ func _state_peek_and_fire(delta: float) -> void:
 
 	# Drop firing and immediately relocate if exposed while trying to hold cover
 	var cover_compromised := current_cover != null and not _is_cover_physically_safe(current_cover, threat)
-	var exposed_in_cover := current_cover != null and not _is_peeking and _is_exposed_to_player()
+	var exposed_in_cover := current_cover != null and _is_exposed_to_player() and not _sees_player_this_frame
 
 	if (cover_compromised or exposed_in_cover) and _reposition_cooldown <= 0.0:
 		_last_failed_cover = current_cover
@@ -682,12 +749,14 @@ func _handle_burst_fire(threat: Vector3, delta: float) -> void:
 		_burst_cooldown -= delta
 		if _burst_cooldown <= 0.0:
 			_burst_remaining = 3 if _is_in_player_view() else 1 # Single warning shot when off-screen
-			_burst_cooldown = 0.25 * offscreen_mult
+			_is_first_burst_shot = true
+			_burst_cooldown = reaction_delay * offscreen_mult
 		return
 
 	_burst_cooldown -= delta
 	if _burst_cooldown <= 0.0:
-		_fire_at(threat + Vector3.UP * 0.65)
+		_fire_at(threat + Vector3.UP * 0.65, _is_first_burst_shot)
+		_is_first_burst_shot = false
 		_burst_remaining -= 1
 		_burst_cooldown = (0.16 if _burst_remaining > 0 else 0.75) * offscreen_mult
 
@@ -698,6 +767,11 @@ func _state_flank(delta: float) -> void:
 	var threat := blackboard.last_known_pos if blackboard else (_player.global_position if _player else global_position)
 	var dist_to_threat := global_position.distance_to(threat)
 
+	var exit_dir := _last_known_dir
+	if exit_dir.length_squared() < 0.01 and blackboard and "last_known_dir" in blackboard:
+		exit_dir = blackboard.last_known_dir
+
+	var intercept_pos := threat + (exit_dir * 4.5 if exit_dir.length_squared() > 0.01 else Vector3.ZERO)
 	# Abort flank if taking too long (> 5.5s) or wedged against a wall after 1.2s
 	var is_wedged := _state_timer > 1.2 and Vector2(velocity.x, velocity.z).length() < 0.35
 	if _state_timer > 5.5 or is_wedged:
@@ -726,11 +800,11 @@ func _state_flank(delta: float) -> void:
 		if current_cover:
 			current_cover.claim(self)
 		elif need_closer or (blackboard and blackboard.time_since_seen > 0.5 and dist_to_threat > 3.5):
-			_move_along_nav(threat, sprint_speed if _is_desperate() else sprint_speed * 0.85, delta)
+			_move_along_nav(intercept_pos, sprint_speed if _is_desperate() else sprint_speed * 0.85, delta)
 			return
 		else:
 			if not _sees_player_this_frame and dist_to_threat > 3.0:
-				_move_along_nav(threat, sprint_speed * 0.85, delta)
+				_move_along_nav(intercept_pos, sprint_speed * 0.85, delta)
 				return
 			_enter_state(State.PEEK_AND_FIRE)
 			return
@@ -867,11 +941,13 @@ func _face_position(pos: Vector3, delta: float) -> void:
 		var target_basis := Transform3D().looking_at(flat_target - global_position, Vector3.UP).basis
 		global_transform.basis = global_transform.basis.slerp(target_basis, 10.0 * delta)
 
-func _fire_at(target_pos: Vector3) -> void:
+func _fire_at(target_pos: Vector3, is_first_shot: bool = false) -> void:
 	if not bullet_scene:
 		return
 	var aim_dir := (target_pos - muzzle.global_position).normalized()
 	var effective_spread := spread_deg * (1.0 if _is_in_player_view() else 2.4)
+	if is_first_shot:
+		effective_spread *= first_shot_spread_mult
 	var spread_rad := deg_to_rad(effective_spread)
 	aim_dir = aim_dir.rotated(Vector3.RIGHT, randf_range(-spread_rad, spread_rad))
 	aim_dir = aim_dir.rotated(Vector3.UP, randf_range(-spread_rad, spread_rad))
@@ -879,7 +955,6 @@ func _fire_at(target_pos: Vector3) -> void:
 	var bullet := bullet_scene.instantiate() as Bullet
 	get_tree().current_scene.add_child(bullet)
 	bullet.setup(muzzle.global_position, aim_dir * bullet_speed, bullet_damage, 1.0, self)
-# Inside _fire_at(), after spawning the bullet:
 	_play_3d(weapon_player, sfx_fire, 0.06)
 	if _muzzle_light:
 		_muzzle_light.visible = true
@@ -936,16 +1011,47 @@ func _on_damaged(_current: float, _maximum: float) -> void:
 
 	if _player:
 		if blackboard:
+			blackboard.is_alerted = true
+			blackboard.last_known_pos = _player.global_position
 			blackboard.primary_engager = self
 			blackboard.report_sighting(_player, self)
 
-		# Alert nearby squadmates immediately so they turn toward the shooter
+		# Alert nearby squadmates immediately
 		for ally: Node in get_tree().get_nodes_in_group("enemies"):
 			if ally != self and ally.has_method("hear_sound"):
 				if ally.global_position.distance_to(global_position) <= 25.0:
 					ally.hear_sound(_player.global_position, true)
 
-	# Snap into combat from any non-combat/cover state
+		# Got shot while in cover, peeking, or from a blind angle? Bail to safer cover
+		var blind_shot := not _sees_player_this_frame
+		if (blind_shot or _reposition_cooldown <= 0.0) and current_state in [State.ENGAGE_COVER, State.PEEK_AND_FIRE, State.AMBUSH_HOLD]:
+			var new_cover := _find_safe_cover_from(_player.global_position, current_cover)
+			if new_cover:
+				if current_cover:
+					_last_failed_cover = current_cover
+					_failed_cover_timer = 6.0
+					current_cover.release(self)
+				current_cover = new_cover
+				current_cover.claim(self)
+				_is_peeking = false
+				_burst_remaining = 0
+				_reposition_cooldown = 2.5 # Prevents jittering on rapid hits
+				_enter_state(State.ENGAGE_COVER)
+				return
+			elif blind_shot:
+				# No safe cover nearby while getting shot blind -> drop cover & flank
+				if current_cover:
+					_last_failed_cover = current_cover
+					_failed_cover_timer = 6.0
+					current_cover.release(self)
+					current_cover = null
+				_is_peeking = false
+				_burst_remaining = 0
+				_reposition_cooldown = 2.5
+				_enter_state(State.FLANK)
+				return
+
+	# Fallback if no better cover is available
 	if current_state in [State.PATROL, State.ENGAGE_COVER, State.INVESTIGATE, State.AMBUSH_HOLD]:
 		_enter_state(State.PEEK_AND_FIRE)
 		
@@ -1113,7 +1219,13 @@ func _state_investigate(delta: float) -> void:
 func _state_ambush_hold(delta: float) -> void:
 	_state_timer += delta
 	var threat := blackboard.last_known_pos if blackboard else global_position
-	_face_position(threat, delta)
+
+	var exit_dir := _last_known_dir
+	if exit_dir.length_squared() < 0.01 and blackboard and "last_known_dir" in blackboard:
+		exit_dir = blackboard.last_known_dir
+	var watch_pos := threat + (exit_dir * 3.0 if exit_dir.length_squared() > 0.01 else Vector3.ZERO)
+
+	_face_position(watch_pos, delta)
 	_set_crouch_visual(true)
 
 	# Keep bot anchored tightly onto its CoverNode instead of drifting off
@@ -1136,7 +1248,7 @@ func _state_ambush_hold(delta: float) -> void:
 			current_cover = null
 		if blackboard and blackboard.primary_engager == self:
 			blackboard.primary_engager = null
-		_investigate_pos = blackboard.last_known_pos
+		_investigate_pos = watch_pos
 		_enter_state(State.INVESTIGATE)
 		return
 
@@ -1172,10 +1284,10 @@ func _state_ambush_hold(delta: float) -> void:
 			_reposition_cooldown = 6.0
 			_enter_state(State.FLANK)
 		else:
-			# Trail went cold: cautiously sweep the last known spot, then return to PATROL
+			# Trail went cold: cautiously sweep along the exit direction, then return to PATROL
 			if blackboard:
 				blackboard.is_alerted = false
-			_investigate_pos = threat
+			_investigate_pos = watch_pos
 			_enter_state(State.INVESTIGATE)
 
 func _is_desperate() -> bool:

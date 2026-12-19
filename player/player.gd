@@ -23,9 +23,10 @@ extends CharacterBody3D
 @onready var health: HealthComponent = $HealthComponent
 @onready var health_label: Label = $HUD/HealthLabel
 
-@onready var death_screen: ColorRect = $HUD/DeathScreen
+@onready var death_screen: ColorRect = $DeathCanvasLayer/DeathScreen
 
-@onready var restart_button: Button = $HUD/DeathScreen/VBoxContainer/RestartButton
+
+@onready var restart_button: Button = $DeathCanvasLayer/DeathScreen/VBoxContainer/RestartButton
 
 @onready var ammo_label: Label = $HUD/AmmoLabel
 @onready var fire_mode_label: Label = $HUD/FireModeLabel
@@ -76,11 +77,13 @@ func _ready() -> void:
 
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
+	medkit_changed.connect(_on_medkit_changed)
 	medkit_changed.emit(medkits, _is_healing)
 
 	restart_button.pressed.connect(_on_restart_pressed)
 
 	death_screen.visible = false
+
 	_last_health = health.max_health
 	_on_health_changed(health.current_health, health.max_health)
 
@@ -90,10 +93,6 @@ func _ready() -> void:
 		if weapon_manager.weapon_data:
 			_on_ammo_changed(weapon_manager.current_ammo, weapon_manager.weapon_data.magazine_size, false)
 		_on_fire_mode_changed(weapon_manager.is_auto_mode)
-		
-	var player := get_tree().get_first_node_in_group("player")
-	if player and player.has_signal("medkit_changed"):
-		player.medkit_changed.connect(_on_medkit_changed)
 
 func _on_medkit_changed(count: int, is_healing: bool) -> void:
 	if is_healing:
@@ -247,11 +246,12 @@ func _on_died() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
-	# Second argument `true` keeps the timer running while the tree is paused
+	# Keep the lockout timer running while the tree is paused
 	await get_tree().create_timer(0.8, true).timeout
 	if death_screen.visible:
 		_can_restart = true
 		restart_button.disabled = false
+
 
 func _on_respawn_pressed() -> void:
 	# Restore player in-place without reloading the scene or breaking NavMesh state
