@@ -10,6 +10,7 @@
 [ext_resource type="AudioStream" uid="uid://o2o16me8tp3i" path="res://audio/enemy/hurt_grunt.wav" id="6_grlxh"]
 [ext_resource type="AudioStream" uid="uid://bbc6kkcwic584" path="res://audio/enemy/death_fall.wav" id="7_qe05c"]
 [ext_resource type="AudioStream" uid="uid://cvxywcdkd1414" path="res://audio/player/footstep.wav" id="8_j30s5"]
+[ext_resource type="PackedScene" uid="uid://13s2g7jwce45" path="res://weapons/models/stache.glb" id="10_27id6"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3ny5e"]
 radius = 0.45
@@ -47,6 +48,13 @@ size = Vector3(0.2, 0.08, 0.12)
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rgyib"]
 shading_mode = 0
 albedo_color = Color(1, 0.8033723, 0.17128557, 1)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_grlxh"]
+top_radius = 0.0
+height = 1.01
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qe05c"]
+albedo_color = Color(0.43874103, 1, 0.3515154, 1)
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_kiuef"]
 radius = 0.4
@@ -105,6 +113,14 @@ surface_material_override/0 = SubResource("StandardMaterial3D_inb4t")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, -0.17)
 mesh = SubResource("BoxMesh_inb4t")
 surface_material_override/0 = SubResource("StandardMaterial3D_rgyib")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="VisualMesh" unique_id=163574753]
+transform = Transform3D(-1.7484556e-08, 0, 0.4, 0, 0.4, 0, -0.4, 0, -1.7484556e-08, 0, 1.1775162, 0.008479759)
+mesh = SubResource("CylinderMesh_grlxh")
+surface_material_override/0 = SubResource("StandardMaterial3D_qe05c")
+
+[node name="stache" parent="VisualMesh" unique_id=1766102724 instance=ExtResource("10_27id6")]
+transform = Transform3D(-1.7484556e-08, 0, 0.4, 0, 0.4, 0, -0.4, 0, -1.7484556e-08, 0, 0.7886177, -0.13641849)
 
 [node name="BodyHitbox" type="Area3D" parent="." unique_id=614792014 node_paths=PackedStringArray("health_component")]
 collision_layer = 4
