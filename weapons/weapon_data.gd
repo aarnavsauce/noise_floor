@@ -24,6 +24,12 @@ extends Resource
 @export var hip_position: Vector3 = Vector3(0.22, -0.22, -0.45)
 @export var ads_position: Vector3 = Vector3(0.0, -0.145, -0.35)
 
+
+@export_group("Ammo")
+@export var starting_mag_ammo: int = -1 # -1 means start with a full magazine
+@export var starting_reserve: int = 60
+@export var max_reserve: int = 120
+
 @export_group("Accuracy")
 @export var ads_spread_deg: float = 0.35
 @export var hip_spread_deg: float = 3.2

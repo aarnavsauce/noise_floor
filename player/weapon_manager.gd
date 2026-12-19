@@ -15,6 +15,11 @@ signal weapon_switched(weapon_name: String)
 
 @onready var weapon_audio: AudioStreamPlayer = $WeaponAudio
 
+var _viewmodel_default_pos: Vector3 = Vector3.ZERO
+
+var _reserve_per_weapon: Dictionary = {} # weapon_data -> int
+var reserve_ammo: int = 0
+
 var current_ammo: int
 var is_auto_mode: bool = true
 var is_ads: bool = false
@@ -71,7 +76,10 @@ func _process(delta: float) -> void:
 	var is_blocked_by_wall := wall_push_t >= weapon_data.block_fire_threshold
 
 	# 1. ADS Toggle (Right-Click hold)
-	is_ads = Input.is_action_pressed("ads") and not _is_reloading and not is_blocked_by_wall
+	var player := get_parent()
+	var is_healing: bool = player != null and player.get("_is_healing") == true
+
+	is_ads = Input.is_action_pressed("ads") and not _is_reloading and not is_blocked_by_wall and not is_healing
 	if camera:
 		var target_fov := weapon_data.ads_fov if is_ads else _default_fov
 		camera.fov = lerpf(camera.fov, target_fov, 12.0 * delta)
@@ -105,16 +113,19 @@ func equip_weapon(index: int) -> void:
 	if _weapon_instance and index == current_index:
 		return
 
-	# Save current mag count before swapping away
-	if weapon_data:
-		_ammo_per_weapon[current_index] = current_ammo
+
+	# Save current mag & reserve count ONLY if a weapon is actually active
+	if weapon_data and _weapon_instance:
+		_ammo_per_weapon[weapon_data] = current_ammo
+		_reserve_per_weapon[weapon_data] = reserve_ammo
 
 	_is_reloading = false
 	current_index = index
 	weapon_data = loadout[index]
 
 	# Restore saved mag or start full
-	current_ammo = _ammo_per_weapon.get(index, weapon_data.magazine_size)
+	var default_mag := weapon_data.magazine_size if weapon_data.starting_mag_ammo < 0 else weapon_data.starting_mag_ammo
+	current_ammo = _ammo_per_weapon.get(weapon_data, default_mag)
 	is_auto_mode = weapon_data.is_automatic
 
 	# Swap the 3D model if this WeaponData has a weapon_scene
@@ -126,6 +137,14 @@ func equip_weapon(index: int) -> void:
 		muzzle_point = _weapon_instance.find_child("MuzzlePoint", true, false) as Marker3D
 	elif not muzzle_point and viewmodel:
 		muzzle_point = viewmodel.find_child("MuzzlePoint", true, false) as Marker3D
+		
+	# Restore or initialize reserve ammo for the newly equipped weapon
+	if _reserve_per_weapon.has(weapon_data):
+		reserve_ammo = _reserve_per_weapon[weapon_data]
+	else:
+		reserve_ammo = weapon_data.starting_reserve
+		_reserve_per_weapon[weapon_data] = reserve_ammo
+		
 
 	if muzzle_point:
 		_muzzle_light = muzzle_point.find_child("MuzzleLight", true, false) as OmniLight3D
@@ -134,9 +153,23 @@ func equip_weapon(index: int) -> void:
 	if wall_ray:
 		wall_ray.target_position = Vector3(0.0, 0.0, -weapon_data.barrel_length)
 
-	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
+	ammo_changed.emit(current_ammo, reserve_ammo, false)
 	fire_mode_changed.emit(is_auto_mode)
 	weapon_switched.emit(weapon_data.weapon_name)
+	
+func add_reserve_ammo(amount: int, target_weapon: WeaponData = null) -> bool:
+	var w := target_weapon if target_weapon else weapon_data
+	if not w:
+		return false
+	var current: int = _reserve_per_weapon.get(w, w.starting_reserve)
+	if current >= w.max_reserve:
+		return false
+	var new_val := mini(current + amount, w.max_reserve)
+	_reserve_per_weapon[w] = new_val
+	if w == weapon_data:
+		reserve_ammo = new_val
+		ammo_changed.emit(current_ammo, reserve_ammo, _is_reloading)
+	return true
 
 func _update_wall_ray() -> void:
 	if not wall_ray or not wall_ray.is_colliding():
@@ -151,10 +184,14 @@ func _update_wall_ray() -> void:
 		wall_push_t = 0.0
 
 func _shoot() -> void:
+	var player := get_parent()
+	if player and player.get("_is_healing"):
+		return
+	
 	_fire_timer = weapon_data.fire_interval
 	current_ammo -= 1
 	_ammo_per_weapon[current_index] = current_ammo
-	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
+	ammo_changed.emit(current_ammo, reserve_ammo, false)
 	_trigger_muzzle_flash()
 
 	# 1. Raycast from exact center of camera to find what the crosshair is pointing at
@@ -181,9 +218,9 @@ func _shoot() -> void:
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.y, randf_range(-spread_rad, spread_rad))
 
 	_play_sfx(weapon_data.sfx_fire, 0.05)
-	var player := get_parent()
+	
 	if player and player.has_method("emit_noise"):
-		player.emit_noise(40.0)
+		player.emit_noise(40.0, true)
 
 	var bullet := bullet_scene.instantiate() as Bullet
 	get_tree().current_scene.add_child(bullet)
@@ -247,18 +284,28 @@ func _update_viewmodel(delta: float) -> void:
 	viewmodel.rotation = viewmodel.rotation.lerp(target_rot, 14.0 * delta)
 
 func _start_reload() -> void:
+	var player := get_parent()
+	if _is_reloading or current_ammo >= weapon_data.magazine_size or reserve_ammo <= 0 or (player and player.get("_is_healing")):
+		return
+
 	_is_reloading = true
 	var reloading_index := current_index
-	ammo_changed.emit(current_ammo, weapon_data.magazine_size, true)
+	ammo_changed.emit(current_ammo, reserve_ammo, true)
 	_play_sfx(weapon_data.sfx_reload, 0.03)
 	await get_tree().create_timer(weapon_data.reload_time).timeout
+
 	# If player swapped weapons mid-reload, don't overwrite the new weapon's ammo
 	if not _is_reloading or current_index != reloading_index:
 		return
-	current_ammo = weapon_data.magazine_size
-	_ammo_per_weapon[current_index] = current_ammo
+
+	var needed := weapon_data.magazine_size - current_ammo
+	var taken := mini(needed, reserve_ammo)
+	current_ammo += taken
+	reserve_ammo -= taken
+	_ammo_per_weapon[weapon_data] = current_ammo
+	_reserve_per_weapon[weapon_data] = reserve_ammo
 	_is_reloading = false
-	ammo_changed.emit(current_ammo, weapon_data.magazine_size, false)
+	ammo_changed.emit(current_ammo, reserve_ammo, false)
 
 func _play_sfx(stream: AudioStream, pitch_jitter: float = 0.05) -> void:
 	if not weapon_audio or not stream:
@@ -266,3 +313,12 @@ func _play_sfx(stream: AudioStream, pitch_jitter: float = 0.05) -> void:
 	weapon_audio.stream = stream
 	weapon_audio.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	weapon_audio.play()
+	
+func reset_on_respawn() -> void:
+	_recoil_offset = Vector3.ZERO
+	_recoil_rot_x = 0.0
+	_is_reloading = false
+	is_ads = false
+	if viewmodel:
+		viewmodel.position = _viewmodel_default_pos
+		viewmodel.rotation = Vector3.ZERO

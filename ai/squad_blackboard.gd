@@ -6,6 +6,13 @@ var last_known_pos: Vector3 = Vector3.ZERO
 var time_since_seen: float = 0.0
 var primary_engager: Node3D = null
 
+func reset() -> void:
+	is_alerted = false
+	primary_engager = null
+	last_known_pos = Vector3.ZERO
+	time_since_seen = 999.0
+	# Clear any squad/member arrays if you have them
+
 func _process(delta: float) -> void:
 	if is_alerted:
 		time_since_seen += delta

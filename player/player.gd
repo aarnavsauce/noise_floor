@@ -24,7 +24,7 @@ extends CharacterBody3D
 @onready var health_label: Label = $HUD/HealthLabel
 
 @onready var death_screen: ColorRect = $HUD/DeathScreen
-@onready var respawn_button: Button = $HUD/DeathScreen/VBoxContainer/RespawnButton
+
 @onready var restart_button: Button = $HUD/DeathScreen/VBoxContainer/RestartButton
 
 @onready var ammo_label: Label = $HUD/AmmoLabel
@@ -40,6 +40,19 @@ extends CharacterBody3D
 @onready var player_audio: AudioStreamPlayer = $PlayerAudio
 
 @onready var damage_flash: ColorRect = $HUD/DamageFlash
+@onready var medkit_label: Label = $HUD/MedkitLabel # Adjust path to match your scene tree
+
+@export_group("Survival")
+@export var max_medkits: int = 3
+@export var medkits: int = 1
+@export var medkit_heal_amount: float = 45.0
+@export var medkit_use_time: float = 1.6 # Forces you to duck into cover before using
+@export var sfx_heal: AudioStream
+
+signal medkit_changed(count: int, is_healing: bool)
+
+var _is_healing: bool = false
+var _heal_timer: float = 0.0
 
 var _last_health: float = 100.0
 var _damage_flash_alpha: float = 0.0
@@ -53,6 +66,8 @@ var is_crouching: bool = false
 
 var _footstep_noise_timer: float = 0.0
 
+var _can_restart: bool = false
+
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 	_capsule = collision_shape.shape as CapsuleShape3D
@@ -61,7 +76,8 @@ func _ready() -> void:
 
 	health.health_changed.connect(_on_health_changed)
 	health.died.connect(_on_died)
-	respawn_button.pressed.connect(_on_respawn_pressed)
+	medkit_changed.emit(medkits, _is_healing)
+
 	restart_button.pressed.connect(_on_restart_pressed)
 
 	death_screen.visible = false
@@ -74,6 +90,16 @@ func _ready() -> void:
 		if weapon_manager.weapon_data:
 			_on_ammo_changed(weapon_manager.current_ammo, weapon_manager.weapon_data.magazine_size, false)
 		_on_fire_mode_changed(weapon_manager.is_auto_mode)
+		
+	var player := get_tree().get_first_node_in_group("player")
+	if player and player.has_signal("medkit_changed"):
+		player.medkit_changed.connect(_on_medkit_changed)
+
+func _on_medkit_changed(count: int, is_healing: bool) -> void:
+	if is_healing:
+		medkit_label.text = "MED: %d  [HEALING...]" % count
+	else:
+		medkit_label.text = "MED: %d" % count
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
@@ -164,6 +190,28 @@ func _physics_process(delta: float) -> void:
 	else:
 		camera.rotation.z = lerpf(camera.rotation.z, 0.0, 12.0 * delta)
 		
+# 6. Medkit / Bandage usage (hold/press H, cancels if sprinting or shooting)
+	if Input.is_action_just_pressed("heal") and not _is_healing and medkits > 0:
+		if health and health.current_health < health.max_health:
+			_is_healing = true
+			medkit_changed.emit(medkits, true)
+			_heal_timer = medkit_use_time
+			_play_player_sfx(sfx_heal, 0.05, -2.0)
+
+	if _is_healing:
+		# Slow player while bandaging; sprinting cancels the heal
+		if wants_sprint:
+			_is_healing = false
+			medkit_changed.emit(medkits, false)
+		else:
+			_heal_timer -= delta
+			if _heal_timer <= 0.0:
+				_is_healing = false
+				medkits -= 1
+				medkit_changed.emit(medkits, false)
+				health.current_health = minf(health.max_health, health.current_health + medkit_heal_amount)
+				health.health_changed.emit(health.current_health, health.max_health)
+		
 func _on_ammo_changed(current: int, max_ammo: int, is_reloading: bool) -> void:
 	if not ammo_label:
 		return
@@ -194,8 +242,16 @@ func _on_health_changed(current: float, max_hp: float) -> void:
 
 func _on_died() -> void:
 	death_screen.visible = true
+	_can_restart = false
+	restart_button.disabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
+
+	# Second argument `true` keeps the timer running while the tree is paused
+	await get_tree().create_timer(0.8, true).timeout
+	if death_screen.visible:
+		_can_restart = true
+		restart_button.disabled = false
 
 func _on_respawn_pressed() -> void:
 	# Restore player in-place without reloading the scene or breaking NavMesh state
@@ -212,6 +268,9 @@ func _on_respawn_pressed() -> void:
 	if blackboard:
 		blackboard.primary_engager = null
 		
+	if weapon_manager and weapon_manager.has_method("reset_on_respawn"):
+		weapon_manager.reset_on_respawn()
+		
 # noise functions
 func emit_noise(radius: float, is_gunshot: bool = true) -> void:
 	for enemy: Node in get_tree().get_nodes_in_group("enemies"):
@@ -226,8 +285,19 @@ func _play_player_sfx(stream: AudioStream, pitch_jitter: float = 0.08, volume_db
 	player_audio.volume_db = volume_db
 	player_audio.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	player_audio.play()
+	
+func add_medkit(amount: int = 1) -> bool:
+	if medkits >= max_medkits:
+		return false
+	medkits = mini(medkits + amount, max_medkits)
+	medkit_changed.emit(medkits, _is_healing)
+	return true
 
 func _on_restart_pressed() -> void:
+	if not _can_restart:
+		return
+	_can_restart = false
+
 	# Unpause first before reloading the entire zone
 	get_tree().paused = false
 	get_tree().call_deferred("reload_current_scene")

@@ -6,6 +6,9 @@ extends Marker3D
 
 var occupant: Node3D = null
 
+func _ready() -> void:
+	occupant = null
+
 func is_available() -> bool:
 	return occupant == null
 

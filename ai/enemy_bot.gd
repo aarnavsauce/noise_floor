@@ -97,7 +97,10 @@ var _last_known_dir: Vector3 = Vector3.ZERO
 var _last_heard_shot_pos: Vector3 = Vector3.ZERO
 var _last_heard_shot_time: float = -10.0 # Seconds since engine start
 
+var _nav_ready: bool = false
+
 func _ready() -> void:
+	call_deferred("_setup_navigation")
 	add_to_group("enemies")
 	health.died.connect(_on_died)
 	health.health_changed.connect(_on_damaged)
@@ -105,7 +108,15 @@ func _ready() -> void:
 	if not blackboard and get_parent() is SquadBlackboard:
 		blackboard = get_parent()
 
+func _setup_navigation() -> void:
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	_nav_ready = true
+
 func _physics_process(delta: float) -> void:
+	
+	if not _nav_ready:
+		return
 	
 	if _alert_sfx_cooldown > 0.0:
 		_alert_sfx_cooldown -= delta
@@ -335,10 +346,20 @@ func _pick_next_investigate_spot() -> Vector3:
 # --- STATE 1: PATROL ---
 func _state_patrol(delta: float) -> void:
 	if blackboard and blackboard.is_alerted:
+		# Snap facing toward the last known shooter position
+		if blackboard.last_known_pos != Vector3.ZERO:
+			var look_target := blackboard.last_known_pos
+			look_target.y = global_position.y
+			look_at(look_target, Vector3.UP)
+
 		if blackboard.primary_engager == self:
 			_enter_state(State.PEEK_AND_FIRE)
 		else:
-			_enter_state(State.ENGAGE_COVER)
+			# Close enough to hear a teammate drop? Turn and fight immediately
+			if blackboard.last_known_pos.distance_to(global_position) <= 18.0:
+				_enter_state(State.PEEK_AND_FIRE)
+			else:
+				_enter_state(State.ENGAGE_COVER)
 		return
 
 	if _wander_pause_timer > 0.0:
@@ -909,10 +930,23 @@ func _set_crouch_visual(crouched: bool) -> void:
 
 func _on_damaged(_current: float, _maximum: float) -> void:
 	_play_3d(voice_player, sfx_hurt, 0.1)
-	if blackboard and _player:
-		blackboard.primary_engager = self
-		blackboard.report_sighting(_player, self)
-	if current_state == State.PATROL or current_state == State.ENGAGE_COVER:
+
+	if not _player:
+		_player = get_tree().get_first_node_in_group("player") as Node3D
+
+	if _player:
+		if blackboard:
+			blackboard.primary_engager = self
+			blackboard.report_sighting(_player, self)
+
+		# Alert nearby squadmates immediately so they turn toward the shooter
+		for ally: Node in get_tree().get_nodes_in_group("enemies"):
+			if ally != self and ally.has_method("hear_sound"):
+				if ally.global_position.distance_to(global_position) <= 25.0:
+					ally.hear_sound(_player.global_position, true)
+
+	# Snap into combat from any non-combat/cover state
+	if current_state in [State.PATROL, State.ENGAGE_COVER, State.INVESTIGATE, State.AMBUSH_HOLD]:
 		_enter_state(State.PEEK_AND_FIRE)
 		
 func hear_sound(sound_pos: Vector3, is_gunshot: bool = true) -> void:
@@ -959,9 +993,17 @@ func hear_sound(sound_pos: Vector3, is_gunshot: bool = true) -> void:
 	_last_heard_shot_time = Time.get_ticks_msec() / 1000.0
 
 	if blackboard:
+		blackboard.is_alerted = true
 		blackboard.last_known_pos = sound_pos
 		if blackboard.time_since_seen > 0.5:
 			blackboard.time_since_seen = 0.5
+
+	# Always snap facing toward gunfire if currently unaware or holding cover
+	if current_state in [State.PATROL, State.INVESTIGATE]:
+		var look_target := sound_pos
+		look_target.y = global_position.y
+		look_at(look_target, Vector3.UP)
+		_suspicion = 1.0
 
 	# If the player fired from a notably new spot while in combat, break stale cover & flank
 	if player_moved and current_state in [State.ENGAGE_COVER, State.PEEK_AND_FIRE, State.AMBUSH_HOLD]:
@@ -999,11 +1041,12 @@ func hear_sound(sound_pos: Vector3, is_gunshot: bool = true) -> void:
 			return
 
 	match current_state:
-		State.PATROL:
+		State.PATROL, State.INVESTIGATE:
 			_investigate_pos = sound_pos
-			_enter_state(State.INVESTIGATE)
-		State.INVESTIGATE:
-			_investigate_pos = sound_pos
+			if dist <= 18.0:
+				_enter_state(State.PEEK_AND_FIRE)
+			else:
+				_enter_state(State.ENGAGE_COVER)
 		State.ENGAGE_COVER, State.PEEK_AND_FIRE, State.AMBUSH_HOLD:
 			if current_cover and not current_cover.protects_from(sound_pos):
 				current_cover.release(self)
@@ -1154,12 +1197,27 @@ func _is_in_player_view() -> bool:
 func _on_died() -> void:
 	if current_cover:
 		current_cover.release(self)
+
+	if not _player:
+		_player = get_tree().get_first_node_in_group("player") as Node3D
+
+	if _player:
+		if blackboard:
+			blackboard.report_sighting(_player, self)
+		# Directly alert nearby squadmates so they turn toward the shooter
+		for ally: Node in get_tree().get_nodes_in_group("enemies"):
+			if ally != self and ally.has_method("hear_sound"):
+				if ally.global_position.distance_to(global_position) <= 25.0:
+					ally.hear_sound(_player.global_position, true)
+
 	if voice_player and sfx_death:
 		var death_pos := voice_player.global_position
 		voice_player.reparent(get_tree().current_scene)
 		voice_player.global_position = death_pos
 		voice_player.finished.connect(voice_player.queue_free)
 		_play_3d(voice_player, sfx_death, 0.08)
+
 	if blackboard and blackboard.primary_engager == self:
 		blackboard.primary_engager = null
+
 	queue_free()

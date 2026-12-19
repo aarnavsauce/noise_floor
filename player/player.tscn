@@ -113,12 +113,9 @@ grow_vertical = 2
 layout_mode = 2
 text = "KIA - SIGNAL LOST"
 
-[node name="RespawnButton" type="Button" parent="HUD/DeathScreen/VBoxContainer" unique_id=1342908652]
-layout_mode = 2
-text = "Respawn at Checkpoint"
-
 [node name="RestartButton" type="Button" parent="HUD/DeathScreen/VBoxContainer" unique_id=1734399821]
 layout_mode = 2
+focus_mode = 0
 text = "Restart Zone"
 
 [node name="AmmoLabel" type="Label" parent="HUD" unique_id=1264972583]
@@ -144,6 +141,19 @@ offset_left = -64.0
 offset_top = -77.0
 offset_right = -24.0
 offset_bottom = -54.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="MedkitLabel" type="Label" parent="HUD" unique_id=2080334784]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -107.0
+offset_right = -24.0
+offset_bottom = -84.0
 grow_horizontal = 0
 grow_vertical = 0
 

@@ -9,12 +9,14 @@
 script = ExtResource("1_f1n8n")
 weapon_name = "Pistol"
 damage = 28.0
-magazine_size = 15
+magazine_size = 12
 sfx_fire = ExtResource("2_wsttc")
 sfx_reload = ExtResource("3_rosya")
 is_automatic = false
 has_fire_mode_toggle = false
 ads_position = Vector3(0, -0.075, -0.35)
+starting_reserve = 12
+max_reserve = 48
 ads_spread_deg = 0.6
 hip_spread_deg = 2.8
 weapon_scene = ExtResource("2_m7cpi")
