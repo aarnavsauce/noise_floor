@@ -10,6 +10,8 @@
 [ext_resource type="Script" uid="uid://dhatxci8kudws" path="res://ai/squad_blackboard.gd" id="5_bcf4f"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="6_hs6j3"]
 [ext_resource type="PackedScene" uid="uid://cpcsrp51xjif8" path="res://items/pickup_item.tscn" id="10_bkxs7"]
+[ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="11_c1vn4"]
+[ext_resource type="Shader" uid="uid://6gor7vwxffkk" path="res://shader/retro_post.gdshader" id="12_c1vn4"]
 [ext_resource type="AudioStream" uid="uid://b7i4cktd5f75v" path="res://audio/enemy/reload_callout.wav" id="12_cboyj"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_vo2xn"]
@@ -18,6 +20,14 @@ polygons = [PackedInt32Array(1, 0, 2), PackedInt32Array(2, 0, 3), PackedInt32Arr
 geometry_parsed_geometry_type = 1
 agent_radius = 0.25
 agent_max_climb = 0.4
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ymk3u"]
+shader = ExtResource("12_c1vn4")
+shader_parameter/color_levels = 4.0
+shader_parameter/dither_strength = 0.999999977648
+shader_parameter/dither_pixel_scale = 1.0
+shader_parameter/grain_strength = 0.025
+shader_parameter/contrast = 1.05
 
 [node name="Zone01Test" type="Node3D" unique_id=511043685]
 
@@ -140,6 +150,12 @@ script = ExtResource("5_bcf4f")
 [node name="EnemyBot" parent="SquadAlpha" unique_id=460729896 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 10.387104, 1.6975884, -10.633581)
 
+[node name="EnemyBot3" parent="SquadAlpha" unique_id=353799315 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 0.99387074, 1.6975884, -10.633581)
+
+[node name="EnemyBot5" parent="SquadAlpha" unique_id=1801939899 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -2.5721574, 1.6975884, -6.147468)
+
 [node name="EnemyBot6" parent="SquadAlpha" unique_id=592213985 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 10.387104, 1.6975884, 2.003518)
 
@@ -163,4 +179,16 @@ sfx_pickup = ExtResource("12_cboyj")
 
 [node name="PickupItem2" parent="." unique_id=813908601 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.86554, 1.6975884, -14.051971)
+target_weapon = ExtResource("11_c1vn4")
 sfx_pickup = ExtResource("12_cboyj")
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=2027043646]
+
+[node name="DitherOverlay" type="ColorRect" parent="PostProcessLayer" unique_id=658543644]
+material = SubResource("ShaderMaterial_ymk3u")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
