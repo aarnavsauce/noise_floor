@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://bb64hdynilxj0"]
+
+[ext_resource type="PackedScene" uid="uid://deohyfx10ngmk" path="res://weapons/models/g17v2.glb" id="1_22yxp"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cboyj"]
+albedo_color = Color(0.2709533, 1, 0, 1)
+emission_enabled = true
+emission = Color(0, 1, 0, 1)
+
+[node name="g17v2" unique_id=1455293771 instance=ExtResource("1_22yxp")]
+
+[node name="Cube_001_5" parent="G17" parent_id_path=PackedInt32Array(669769883) index="7" unique_id=2010521031]
+surface_material_override/0 = SubResource("StandardMaterial3D_cboyj")

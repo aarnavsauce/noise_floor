@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cgx4dsooa8ham"]
 
-[ext_resource type="PackedScene" uid="uid://deohyfx10ngmk" path="res://weapons/models/g17v2.glb" id="1_3gflj"]
+[ext_resource type="PackedScene" uid="uid://bb64hdynilxj0" path="res://weapons/models/g_17v_2.tscn" id="1_3gflj"]
 
 [sub_resource type="QuadMesh" id="QuadMesh_bl42m"]
 size = Vector2(0.22, 0.22)
@@ -12,7 +12,7 @@ billboard_mode = 1
 
 [node name="Pistol" type="Node3D" unique_id=1147278482]
 
-[node name="g17v2" parent="." unique_id=1455293771 instance=ExtResource("1_3gflj")]
+[node name="g17v3" parent="." unique_id=1455293771 instance=ExtResource("1_3gflj")]
 
 [node name="MuzzlePoint" type="Marker3D" parent="." unique_id=990711860]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00010894984, 0.024348874, -0.30604616)

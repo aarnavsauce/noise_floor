@@ -2,12 +2,12 @@
 
 [ext_resource type="PackedScene" uid="uid://bran2ii4kpwm3" path="res://world/wall_segment.tscn" id="1_bcf4f"]
 [ext_resource type="PackedScene" uid="uid://dqjqtueuqh8fs" path="res://world/props/barrier_low.tscn" id="1_hs6j3"]
-[ext_resource type="Environment" uid="uid://d0hrwq0l5sh0i" path="res://world/overcast_env.tres" id="1_icuos"]
 [ext_resource type="PackedScene" uid="uid://b4e44fj3q3054" path="res://player/player.tscn" id="2_xq1k7"]
 [ext_resource type="PackedScene" uid="uid://cmgfkgyqk41hb" path="res://ai/target_dummy.tscn" id="3_3ny5e"]
 [ext_resource type="PackedScene" uid="uid://b3icpbsrqda4p" path="res://world/props/pillar_cover.tscn" id="3_hs6j3"]
 [ext_resource type="PackedScene" uid="uid://dnabm3n66n86t" path="res://world/props/doorway_wall.tscn" id="4_jftfa"]
 [ext_resource type="Script" uid="uid://dhatxci8kudws" path="res://ai/squad_blackboard.gd" id="5_bcf4f"]
+[ext_resource type="Texture2D" uid="uid://b6nx6765ctcfo" path="res://world/skybox/dawn.png" id="5_cboyj"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="6_hs6j3"]
 [ext_resource type="PackedScene" uid="uid://cpcsrp51xjif8" path="res://items/pickup_item.tscn" id="10_bkxs7"]
 [ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="11_c1vn4"]
@@ -21,6 +21,27 @@ geometry_parsed_geometry_type = 1
 agent_radius = 0.25
 agent_max_climb = 0.4
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cboyj"]
+albedo_color = Color(0.796875, 1, 0.92342234, 1)
+roughness = 0.8
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_ih3jt"]
+panorama = ExtResource("5_cboyj")
+filter = false
+
+[sub_resource type="Sky" id="Sky_3q2p6"]
+sky_material = SubResource("PanoramaSkyMaterial_ih3jt")
+
+[sub_resource type="Environment" id="Environment_05ad6"]
+background_mode = 2
+background_color = Color(1, 1, 1, 1)
+background_energy_multiplier = 1.64
+sky = SubResource("Sky_3q2p6")
+sky_rotation = Vector3(0, -0.5061455, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.28235295, 0.10356757, 0.13107039, 1)
+reflected_light_source = 1
+
 [node name="Zone01Test" type="Node3D" unique_id=511043685]
 
 [node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=4216079]
@@ -32,6 +53,7 @@ navigation_mesh = SubResource("NavigationMesh_vo2xn")
 [node name="Floor" type="CSGBox3D" parent="NavigationRegion3D/LevelGeometry" unique_id=1538281985]
 use_collision = true
 size = Vector3(200, 0.5, 200)
+material = SubResource("StandardMaterial3D_cboyj")
 
 [node name="BarrierLow2" parent="NavigationRegion3D/LevelGeometry" unique_id=739708821 instance=ExtResource("1_hs6j3")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.2579436, 0.25000012, 10.695621)
@@ -123,12 +145,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3548346, 0.25, -5.7764287)
 [node name="EnemySquad" type="Node3D" parent="." unique_id=1478662260]
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1169234881]
-transform = Transform3D(0.81915206, -0.4055798, 0.40557975, 0, 0.70710677, 0.7071068, -0.57357645, -0.579228, 0.5792279, 0, 103.304504, 0)
-light_color = Color(1, 0.9790011, 0.8948936, 1)
+transform = Transform3D(0.43365905, -0.24685836, 0.866603, 0, 0.9617413, 0.27395922, -0.90107703, -0.118804894, 0.41706783, 0, 103.304504, 0)
+light_color = Color(0.95703125, 0.6017534, 0.18746476, 1)
+light_energy = 1.84
 shadow_enabled = true
+sky_mode = 1
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1058423321]
-environment = ExtResource("1_icuos")
+environment = SubResource("Environment_05ad6")
 
 [node name="Player" parent="." unique_id=1838445125 instance=ExtResource("2_xq1k7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1525288, 1.6975886, 13.352409)
