@@ -41,6 +41,10 @@ sky_rotation = Vector3(0, -0.5061455, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.28235295, 0.10356757, 0.13107039, 1)
 reflected_light_source = 1
+fog_light_color = Color(0.60784316, 0.37014416, 0.3656091, 1)
+fog_sun_scatter = 0.9
+fog_sky_affect = 0.0
+volumetric_fog_density = 0.3357
 
 [node name="Zone01Test" type="Node3D" unique_id=511043685]
 
@@ -104,16 +108,16 @@ transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 5.56
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.25000012, 10.54427)
 
 [node name="WallSegment5" parent="NavigationRegion3D/LevelGeometry" unique_id=1229719634 instance=ExtResource("1_bcf4f")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.3840797, 0.25000012, 18.217329)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.6237013, 0.25000012, 18.217329)
 
 [node name="WallSegment9" parent="NavigationRegion3D/LevelGeometry" unique_id=759051582 instance=ExtResource("1_bcf4f")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.341708, 0.25000012, 18.221613)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.581329, 0.25000012, 18.221613)
 
 [node name="WallSegment6" parent="NavigationRegion3D/LevelGeometry" unique_id=1262868781 instance=ExtResource("1_bcf4f")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.3840797, 0.25000012, -5.7826715)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 1.5074904, 0.25000012, -5.7826715)
 
 [node name="WallSegment10" parent="NavigationRegion3D/LevelGeometry" unique_id=228930347 instance=ExtResource("1_bcf4f")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.341708, 0.25000012, -5.7783875)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.465118, 0.25000012, -5.7783875)
 
 [node name="WallSegment4" parent="NavigationRegion3D/LevelGeometry" unique_id=507357053 instance=ExtResource("1_bcf4f")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11, 0.25000012, 3.0573459)
@@ -137,10 +141,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.54525185, 0.25000012, -1.55
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.545252, 0.25, -1.5562711)
 
 [node name="DoorwayWall" parent="NavigationRegion3D/LevelGeometry" unique_id=1428441750 instance=ExtResource("4_jftfa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3548346, 0.24999988, 18.223572)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.594456, 0.24999988, 18.223572)
 
 [node name="DoorwayWall2" parent="NavigationRegion3D/LevelGeometry" unique_id=1644399299 instance=ExtResource("4_jftfa")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.3548346, 0.25, -5.7764287)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4782453, 0.25, -5.7764287)
 
 [node name="EnemySquad" type="Node3D" parent="." unique_id=1478662260]
 
@@ -195,7 +199,7 @@ pickup_type = 1
 amount = 1
 sfx_pickup = ExtResource("12_cboyj")
 
-[node name="a" parent="." unique_id=813908601 instance=ExtResource("10_bkxs7")]
+[node name="PickupItem5" parent="." unique_id=813908601 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.86554, 1.6975884, -14.051971)
 target_weapon = ExtResource("11_c1vn4")
 sfx_pickup = ExtResource("12_cboyj")

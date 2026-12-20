@@ -11,11 +11,6 @@ albedo_color = Color(0.28, 0.42, 0.22, 1)
 [sub_resource type="BoxMesh" id="BoxMesh_icyau"]
 size = Vector3(0.8, 0.6, 0.8)
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dlfu3"]
-albedo_color = Color(0.38574982, 0.57421875, 0.41161346, 1)
-emission_enabled = true
-emission = Color(0.625, 0.625, 0.625, 1)
-
 [node name="PickupItem" type="Area3D" unique_id=665243976]
 collision_mask = 2
 script = ExtResource("1_icyau")
@@ -28,4 +23,3 @@ shape = SubResource("BoxShape3D_dlfu3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
 material_override = SubResource("StandardMaterial3D_icyau")
 mesh = SubResource("BoxMesh_icyau")
-surface_material_override/0 = SubResource("StandardMaterial3D_dlfu3")

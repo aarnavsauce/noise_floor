@@ -45,7 +45,7 @@ extends CharacterBody3D
 
 @export_group("Survival")
 @export var max_medkits: int = 3
-@export var medkits: int = 1
+@export var medkits: int = 0
 @export var medkit_heal_amount: float = 45.0
 @export var medkit_use_time: float = 1.6 # Forces you to duck into cover before using
 @export var sfx_heal: AudioStream

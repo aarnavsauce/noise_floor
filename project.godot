@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="noise_floor"
-run/main_scene="uid://by0ispyuk2lax"
+run/main_scene="uid://de4gql1bdc860"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 

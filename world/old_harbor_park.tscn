@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://de4gql1bdc860"]
+
+[ext_resource type="Texture2D" uid="uid://cp8mraum2g4gm" path="res://oldharborpark.jpg" id="1_68o5k"]
+[ext_resource type="PackedScene" uid="uid://b4e44fj3q3054" path="res://player/player.tscn" id="2_s0lhq"]
+[ext_resource type="Texture2D" uid="uid://b6nx6765ctcfo" path="res://world/skybox/dawn.png" id="3_s0lhq"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_be8ea"]
+size = Vector2(600, 600)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s0w4j"]
+transparency = 1
+albedo_texture = ExtResource("1_68o5k")
+disable_receive_shadows = true
+
+[sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_6chj0"]
+panorama = ExtResource("3_s0lhq")
+filter = false
+
+[sub_resource type="Sky" id="Sky_3q2p6"]
+sky_material = SubResource("PanoramaSkyMaterial_6chj0")
+
+[sub_resource type="Environment" id="Environment_yaqs6"]
+background_mode = 2
+background_color = Color(1, 1, 1, 1)
+background_energy_multiplier = 1.64
+sky = SubResource("Sky_3q2p6")
+sky_rotation = Vector3(0, -0.5061455, 0)
+ambient_light_source = 2
+ambient_light_color = Color(0.28235295, 0.10356757, 0.13107039, 1)
+reflected_light_source = 1
+fog_light_color = Color(0.60784316, 0.37014416, 0.3656091, 1)
+fog_sun_scatter = 0.9
+fog_sky_affect = 0.0
+volumetric_fog_density = 0.3357
+
+[node name="OldHarborPark" type="Node3D" unique_id=2033100665]
+
+[node name="Player" parent="." unique_id=1838445125 instance=ExtResource("2_s0lhq")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 141.39833, 0, 143.00674)
+
+[node name="MapRef" type="MeshInstance3D" parent="." unique_id=1435206832]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("PlaneMesh_be8ea")
+surface_material_override/0 = SubResource("StandardMaterial3D_s0w4j")
+
+[node name="NavigationRegion3D" type="NavigationRegion3D" parent="." unique_id=816770427]
+
+[node name="Ground" type="CSGBox3D" parent="NavigationRegion3D" unique_id=971502308]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+visible = false
+use_collision = true
+size = Vector3(600, 0.5, 600)
+
+[node name="Sea" type="CSGBox3D" parent="NavigationRegion3D" unique_id=335744934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, 0)
+visible = false
+use_collision = true
+size = Vector3(1000, 0.5, 1000)
+
+[node name="CSGPolygon3D" type="CSGPolygon3D" parent="NavigationRegion3D" unique_id=1850361268]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 0, 2, 0)
+use_collision = true
+polygon = PackedVector2Array(-285.9395, -206.82588, -274.64932, 257.6917, -149.03882, 204.72491, -131.35428, 196.61949, -133.56483, 173.77696, -128.40685, 131.0393, 61.91206, 20.95216, 299.25015, -231.11241)
+depth = 2.0
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1247044958]
+transform = Transform3D(0.43365905, -0.24685836, 0.866603, 0, 0.9617413, 0.27395922, -0.90107703, -0.118804894, 0.41706783, 0, 103.304504, 0)
+light_color = Color(0.95703125, 0.6017534, 0.18746476, 1)
+light_energy = 1.84
+shadow_enabled = true
+sky_mode = 1
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1515041095]
+environment = SubResource("Environment_yaqs6")

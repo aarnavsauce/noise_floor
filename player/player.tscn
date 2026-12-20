@@ -56,14 +56,13 @@ current = true
 
 [node name="LeanCast" type="RayCast3D" parent="HeadPivot" unique_id=461611373]
 
-[node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "wall_ray", "muzzle_point", "viewmodel")]
+[node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "wall_ray", "viewmodel")]
 script = ExtResource("2_rkbax")
 weapon_data = ExtResource("3_yw30f")
 loadout = Array[ExtResource("6_2ieo8")]([ExtResource("7_ebec5"), ExtResource("3_yw30f")])
 bullet_scene = ExtResource("4_qjkh3")
 camera = NodePath("../HeadPivot/LeanPivot/Camera3D")
 wall_ray = NodePath("../HeadPivot/LeanPivot/Camera3D/WallRay")
-muzzle_point = NodePath("")
 viewmodel = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel")
 
 [node name="WeaponAudio" type="AudioStreamPlayer" parent="WeaponManager" unique_id=1832643375]
