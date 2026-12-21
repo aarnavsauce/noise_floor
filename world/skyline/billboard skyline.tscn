@@ -86,7 +86,7 @@ texture_filter = 0
 texture = ExtResource("4_1qfjj")
 
 [node name="Sprite3D3" type="Sprite3D" parent="." unique_id=324187088]
-transform = Transform3D(0.9412621, 0, 0.3376766, 0, 1, 0, -0.3376766, 0, 0.9412621, -361.5148, -22.267014, -1230.4563)
+transform = Transform3D(0.9756144, 0, 0.21949136, 0, 1, 0, -0.21949136, 0, 0.9756144, -197.0865, -22.267014, -1224.0505)
 material_override = SubResource("StandardMaterial3D_778ld")
 offset = Vector2(0, 150)
 pixel_size = 1.0
@@ -95,7 +95,7 @@ texture_filter = 0
 texture = ExtResource("3_tnvmt")
 
 [node name="Sprite3D4" type="Sprite3D" parent="." unique_id=1154487740]
-transform = Transform3D(0.9494075, 0, 0.31404665, 0, 1, 0, -0.31404665, 0, 0.9494075, -493.78314, -34.919754, -1604.2051)
+transform = Transform3D(0.98079544, 0, 0.19503976, 0, 1, 0, -0.19503976, 0, 0.98079544, -282.44052, -34.919754, -1611.2169)
 material_override = SubResource("StandardMaterial3D_178cp")
 offset = Vector2(0, 150)
 pixel_size = 1.2
@@ -104,7 +104,7 @@ texture_filter = 0
 texture = ExtResource("3_tnvmt")
 
 [node name="Sprite3D5" type="Sprite3D" parent="." unique_id=661747584]
-transform = Transform3D(0.97590774, 0, 0.2181837, 0, 1, 0, -0.2181837, 0, 0.97590774, -462.0293, -2.4676933, -2095.0012)
+transform = Transform3D(0.9953188, 0, 0.09664749, 0, 1, 0, -0.09664749, 0, 0.9953188, -190.63614, -2.4676933, -2094.3953)
 material_override = SubResource("StandardMaterial3D_rksje")
 offset = Vector2(0, 150)
 pixel_size = 1.3
