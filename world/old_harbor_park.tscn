@@ -2,13 +2,15 @@
 
 [ext_resource type="Texture2D" uid="uid://cp8mraum2g4gm" path="res://oldharborpark.jpg" id="1_68o5k"]
 [ext_resource type="PackedScene" uid="uid://b4e44fj3q3054" path="res://player/player.tscn" id="2_s0lhq"]
-[ext_resource type="Texture2D" uid="uid://b6nx6765ctcfo" path="res://world/skybox/dawn.png" id="3_s0lhq"]
 [ext_resource type="PackedScene" uid="uid://cd2xbvyr2vykn" path="res://world/sea.tscn" id="3_xj61e"]
 [ext_resource type="Texture2D" uid="uid://bpina6ri0wa8" path="res://textures/environment/Sand4_S.jpg" id="4_xj61e"]
 [ext_resource type="Material" uid="uid://cl3najtjwvbcr" path="res://textures/environment/road_texture.tres" id="5_pqvdi"]
 [ext_resource type="PackedScene" uid="uid://burct0q6sud0l" path="res://world/buildings/100oceanview.tscn" id="6_4kxhb"]
 [ext_resource type="PackedScene" uid="uid://w6w1lgqtfg34" path="res://world/skyline/billboard skyline.tscn" id="6_xj61e"]
 [ext_resource type="PackedScene" uid="uid://c01ba224omw84" path="res://world/buildings/town_house.tscn" id="7_s2mc4"]
+[ext_resource type="PackedScene" uid="uid://cl3mhug5pbgq2" path="res://world/flora/honey_locust_default.tscn" id="8_8muns"]
+[ext_resource type="PackedScene" uid="uid://bd3bt08c4gxq0" path="res://world/flora/honey_locust_street.tscn" id="9_oi5me"]
+[ext_resource type="Texture2D" uid="uid://blfmy1rfm7gss" path="res://world/skybox/early_morning.png" id="10_oi5me"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_be8ea"]
 size = Vector2(600, 600)
@@ -154,7 +156,7 @@ _data = {
 point_count = 3
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_6chj0"]
-panorama = ExtResource("3_s0lhq")
+panorama = ExtResource("10_oi5me")
 filter = false
 
 [sub_resource type="Sky" id="Sky_3q2p6"]
@@ -165,7 +167,7 @@ background_mode = 2
 background_color = Color(0.9779029, 1, 0.98342717, 1)
 background_energy_multiplier = 1.64
 sky = SubResource("Sky_3q2p6")
-sky_rotation = Vector3(0, 0.38920844, 0)
+sky_rotation = Vector3(0, 2.3457224, 0)
 ambient_light_source = 2
 ambient_light_color = Color(0.3740809, 0.41957727, 0.515625, 1)
 ambient_light_energy = 0.5
@@ -183,7 +185,7 @@ volumetric_fog_detail_spread = 4.3922586
 [node name="OldHarborPark" type="Node3D" unique_id=2033100665]
 
 [node name="Player" parent="." unique_id=1838445125 instance=ExtResource("2_s0lhq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 135.48927, 5.014035, 147.58524)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 206.67155, 4.2256317, 98.27368)
 
 [node name="MapRef" type="MeshInstance3D" parent="." unique_id=1435206832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
@@ -614,6 +616,95 @@ path_local = true
 path_continuous_u = true
 path_u_distance = 1.0
 path_joined = false
+
+[node name="Trees" type="Node" parent="NavigationRegion3D" unique_id=940578052]
+
+[node name="HL_Default_1" parent="NavigationRegion3D/Trees" unique_id=357533686 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.49, 0, 0, 0, 0.49, 0, 0, 0, 0.49, 198.98677, 1.9525056, 109.397804)
+
+[node name="HL_Default_2" parent="NavigationRegion3D/Trees" unique_id=919391876 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.36371493, 0, -0.45178694, 0, 0.58, 0, 0.45178694, 0, 0.36371493, 189.73071, 1.9525056, 86.00188)
+
+[node name="HL_Default_8" parent="NavigationRegion3D/Trees" unique_id=276427572 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.44837272, 0, -0.55694425, 0, 0.715, 0, 0.55694425, 0, 0.44837272, 166.19861, 1.9525094, 67.570274)
+
+[node name="HL_Default_14" parent="NavigationRegion3D/Trees" unique_id=894592992 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.44837272, 0, -0.55694425, 0, 0.715, 0, 0.55694425, 0, 0.44837272, 103.01068, 1.9525094, 35.12029)
+
+[node name="HL_Default_9" parent="NavigationRegion3D/Trees" unique_id=621523292 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.6706829, 0, -0.24780934, 0, 0.715, 0, 0.24780934, 0, 0.6706829, 151.43642, 1.8988895, 61.28135)
+
+[node name="HL_Default_10" parent="NavigationRegion3D/Trees" unique_id=1065947503 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.69112426, 0, 0.1832273, 0, 0.715, 0, -0.1832273, 0, 0.69112426, 133.39476, 1.8988895, 56.839783)
+
+[node name="HL_Default_20" parent="NavigationRegion3D/Trees" unique_id=290151246 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.69112426, 0, 0.1832273, 0, 0.715, 0, -0.1832273, 0, 0.69112426, 108.93086, 1.8988895, 40.444954)
+
+[node name="HL_Default_11" parent="NavigationRegion3D/Trees" unique_id=1356897338 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.69112426, 0, 0.1832273, 0, 0.715, 0, -0.1832273, 0, 0.69112426, 131.55232, 0.2884612, 46.366642)
+
+[node name="HL_Default_12" parent="NavigationRegion3D/Trees" unique_id=1047456643 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.68434584, 0, -0.65891635, 0, 0.715, 0, 0.65891635, 0, 0.68434584, 142.55167, 0.91711736, 53.993748)
+
+[node name="HL_Default_13" parent="NavigationRegion3D/Trees" unique_id=1814617370 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.68434584, 0, -0.65891635, 0, 0.715, 0, 0.65891635, 0, 0.68434584, 94.6406, 0.91711783, 22.443485)
+
+[node name="HL_Default_15" parent="NavigationRegion3D/Trees" unique_id=1782123286 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.62116724, 0, -0.7187846, 0, 0.715, 0, 0.7187846, 0, 0.62116724, 119.85122, 0.91711974, 38.869972)
+
+[node name="HL_Default_3" parent="NavigationRegion3D/Trees" unique_id=2093350707 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.39647686, 0, 0.4233274, 0, 0.5799999, 0, -0.4233274, 0, 0.39647686, 177.34451, 1.9525056, 105.95376)
+
+[node name="HL_Default_4" parent="NavigationRegion3D/Trees" unique_id=1322096273 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.18943295, 0, -0.5481926, 0, 0.5799999, 0, 0.5481926, 0, 0.18943295, 181.12988, 1.9525056, 101.70995)
+
+[node name="HL_Default_16" parent="NavigationRegion3D/Trees" unique_id=1310534531 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.18943295, 0, -0.5481926, 0, 0.5799999, 0, 0.5481926, 0, 0.18943295, 179.26234, 2.583849, 165.24936)
+
+[node name="HL_Default_19" parent="NavigationRegion3D/Trees" unique_id=1111277234 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.18943295, 0, -0.5481926, 0, 0.5799999, 0, 0.5481926, 0, 0.18943295, 172.98137, 2.583849, 164.58789)
+
+[node name="HL_Default_17" parent="NavigationRegion3D/Trees" unique_id=1891301530 instance=ExtResource("8_8muns")]
+transform = Transform3D(-0.19297649, 0, -0.5469553, 0, 0.5799999, 0, 0.5469553, 0, -0.19297649, 171.82019, 2.0595183, 161.04088)
+
+[node name="HL_Default_18" parent="NavigationRegion3D/Trees" unique_id=1323729644 instance=ExtResource("8_8muns")]
+transform = Transform3D(-0.19297649, 0, -0.5469553, 0, 0.5799999, 0, 0.5469553, 0, -0.19297649, 167.10889, 1.1853061, 159.35658)
+
+[node name="HL_Default_5" parent="NavigationRegion3D/Trees" unique_id=1053121010 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.5788988, 0, 0.03572288, 0, 0.5799999, 0, -0.03572288, 0, 0.5788988, 186.99956, 1.9525056, 102.09297)
+
+[node name="HL_Default_6" parent="NavigationRegion3D/Trees" unique_id=1174686658 instance=ExtResource("8_8muns")]
+transform = Transform3D(0.09347911, 0, -0.5724174, 0, 0.5799999, 0, 0.5724174, 0, 0.09347911, 188.00749, 1.9525056, 108.20782)
+
+[node name="HL_Default_7" parent="NavigationRegion3D/Trees" unique_id=1605337132 instance=ExtResource("8_8muns")]
+transform = Transform3D(-0.10901493, 0, -0.5696628, 0, 0.5799999, 0, 0.5696628, 0, -0.10901493, 180.18892, 1.9525056, 110.55981)
+
+[node name="HL_Street_1" parent="NavigationRegion3D/Trees" unique_id=1532665335 instance=ExtResource("9_oi5me")]
+transform = Transform3D(-0.6200348, 0, -0.158609, 0, 0.64, 0, 0.158609, 0, -0.6200348, 81.453255, 3.4108858, 105.1776)
+
+[node name="HL_Street_2" parent="NavigationRegion3D/Trees" unique_id=1649102800 instance=ExtResource("9_oi5me")]
+transform = Transform3D(-0.5625416, 0, -0.3052, 0, 0.64, 0, 0.3052, 0, -0.5625416, 78.19952, 3.8185368, 95.50587)
+
+[node name="HL_Street_3" parent="NavigationRegion3D/Trees" unique_id=1825528262 instance=ExtResource("9_oi5me")]
+transform = Transform3D(-0.5625416, 0, -0.3052, 0, 0.64, 0, 0.3052, 0, -0.5625416, 74.7646, 3.5112677, 86.17292)
+
+[node name="HL_Street_4" parent="NavigationRegion3D/Trees" unique_id=1428789832 instance=ExtResource("9_oi5me")]
+transform = Transform3D(0.6200349, 0, 0.15860896, 0, 0.64, 0, -0.15860896, 0, 0.6200349, 85.92327, 2.6821146, 83.27276)
+
+[node name="HL_Street_5" parent="NavigationRegion3D/Trees" unique_id=876831264 instance=ExtResource("9_oi5me")]
+transform = Transform3D(0.5625416, 0, 0.30519995, 0, 0.64, 0, -0.30519995, 0, 0.5625416, 89.17701, 3.0897655, 92.94449)
+
+[node name="HL_Street_6" parent="NavigationRegion3D/Trees" unique_id=791402598 instance=ExtResource("9_oi5me")]
+transform = Transform3D(0.5625416, 0, 0.30519995, 0, 0.64, 0, -0.30519995, 0, 0.5625416, 92.61192, 2.7824965, 102.277435)
+
+[node name="HL_Street_7" parent="NavigationRegion3D/Trees" unique_id=52481963 instance=ExtResource("9_oi5me")]
+transform = Transform3D(0.6200349, 0, 0.15860896, 0, 0.64, 0, -0.15860896, 0, 0.6200349, 75.64524, 2.6821146, 49.969902)
+
+[node name="HL_Street_8" parent="NavigationRegion3D/Trees" unique_id=1378037262 instance=ExtResource("9_oi5me")]
+transform = Transform3D(0.5625416, 0, 0.30519995, 0, 0.64, 0, -0.30519995, 0, 0.5625416, 78.89898, 3.0897655, 59.641632)
+
+[node name="HL_Street_9" parent="NavigationRegion3D/Trees" unique_id=1107914306 instance=ExtResource("9_oi5me")]
+transform = Transform3D(0.5625416, 0, 0.30519995, 0, 0.64, 0, -0.30519995, 0, 0.5625416, 82.33389, 2.7824965, 68.97458)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1247044958]
 transform = Transform3D(-0.4226183, -0.15270324, 0.89335066, 0, 0.98570347, 0.16848937, -0.9063077, 0.071206704, -0.41657633, 0, 103.304504, 0)

@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://bd3bt08c4gxq0"]
+
+[ext_resource type="PackedScene" uid="uid://crnu78ewuhyqu" path="res://world/flora/honey_locust_street.glb" id="1_lh8ry"]
+
+[node name="Node3D" type="Node3D" unique_id=1532665335]
+
+[node name="honey_locust_street" parent="." unique_id=1260469208 instance=ExtResource("1_lh8ry")]

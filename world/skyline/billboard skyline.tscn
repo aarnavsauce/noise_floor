@@ -12,7 +12,7 @@
 transparency = 1
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(1, 1, 1, 0.564)
+albedo_color = Color(1, 0.78152525, 0.23162961, 0.5647059)
 albedo_texture = ExtResource("2_8r6d8")
 texture_filter = 0
 
@@ -20,7 +20,7 @@ texture_filter = 0
 transparency = 1
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(0.7772606, 0.7772606, 0.7772606, 0.703)
+albedo_color = Color(0.7764706, 0.5341499, 0.13586399, 0.7019608)
 albedo_texture = ExtResource("4_1qfjj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_778ld"]
@@ -29,7 +29,7 @@ alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(0.67118406, 0.67578125, 0.6527955, 1)
+albedo_color = Color(0.88414216, 0.64927095, 0.18736438, 1)
 albedo_texture = ExtResource("2_178cp")
 texture_filter = 0
 
@@ -37,7 +37,7 @@ texture_filter = 0
 transparency = 1
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(0.88290143, 0.88290143, 0.88290143, 0.70400006)
+albedo_color = Color(0.88235295, 0.62457395, 0.28199515, 0.7058824)
 albedo_texture = ExtResource("3_tnvmt")
 texture_filter = 0
 
@@ -45,7 +45,7 @@ texture_filter = 0
 transparency = 1
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(0.56294864, 0.56294864, 0.56294864, 0.51500005)
+albedo_color = Color(0.5647059, 0.36899787, 0.08107907, 0.5137255)
 albedo_texture = ExtResource("4_rksje")
 texture_filter = 0
 
