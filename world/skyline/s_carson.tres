@@ -1,0 +1,11 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://mrkprmovu3u8"]
+
+[ext_resource type="Texture2D" uid="uid://clpvnrm507c1q" path="res://world/skyline/carson.png" id="1_778ld"]
+
+[resource]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_texture = ExtResource("1_778ld")
+texture_filter = 0
+texture_repeat = false

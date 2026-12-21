@@ -1,0 +1,9 @@
+[gd_resource type="StandardMaterial3D" format=3 uid="uid://cl3najtjwvbcr"]
+
+[ext_resource type="Texture2D" uid="uid://b4p1rkm5c0bug" path="res://textures/environment/01tizeta_asphalts2.png" id="1_7xsbf"]
+
+[resource]
+albedo_texture = ExtResource("1_7xsbf")
+uv1_scale = Vector3(0.14, 0.14, 0.14)
+uv1_triplanar = true
+texture_filter = 0

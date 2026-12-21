@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://w6w1lgqtfg34"]
+
+[ext_resource type="Texture2D" uid="uid://clpvnrm507c1q" path="res://world/skyline/carson.png" id="1_gje46"]
+[ext_resource type="Material" uid="uid://mrkprmovu3u8" path="res://world/skyline/s_carson.tres" id="1_tnvmt"]
+[ext_resource type="Texture2D" uid="uid://g0npkaq3i7u8" path="res://world/skyline/prud.png" id="2_8r6d8"]
+[ext_resource type="Texture2D" uid="uid://b5ilf1gv2jjav" path="res://world/skyline/carson further.png" id="2_178cp"]
+[ext_resource type="Texture2D" uid="uid://hco4pxdhjiox" path="res://world/skyline/m street.png" id="3_tnvmt"]
+[ext_resource type="Texture2D" uid="uid://bn523lm6454w" path="res://world/skyline/prud halfway.png" id="4_1qfjj"]
+[ext_resource type="Texture2D" uid="uid://6jp0kax0d8p3" path="res://world/skyline/downtown.png" id="4_rksje"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wgwwp"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(1, 1, 1, 0.564)
+albedo_texture = ExtResource("2_8r6d8")
+texture_filter = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xj61e"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.7772606, 0.7772606, 0.7772606, 0.703)
+albedo_texture = ExtResource("4_1qfjj")
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_778ld"]
+transparency = 2
+alpha_scissor_threshold = 0.5
+alpha_antialiasing_mode = 0
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.67118406, 0.67578125, 0.6527955, 1)
+albedo_texture = ExtResource("2_178cp")
+texture_filter = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_178cp"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.88290143, 0.88290143, 0.88290143, 0.70400006)
+albedo_texture = ExtResource("3_tnvmt")
+texture_filter = 0
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rksje"]
+transparency = 1
+shading_mode = 0
+disable_fog = true
+albedo_color = Color(0.56294864, 0.56294864, 0.56294864, 0.51500005)
+albedo_texture = ExtResource("4_rksje")
+texture_filter = 0
+
+[sub_resource type="BoxMesh" id="BoxMesh_gje46"]
+
+[node name="Billboard_Skyline" type="Node3D" unique_id=1546611694]
+
+[node name="Sprite3D" type="Sprite3D" parent="." unique_id=521163400]
+transform = Transform3D(0.4506374, 0, 0.8927072, 0, 1, 0, -0.8927072, 0, 0.4506374, -1030.142, 34.32318, -617.44434)
+material_override = ExtResource("1_tnvmt")
+offset = Vector2(0, 150)
+pixel_size = 1.0
+double_sided = false
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("1_gje46")
+
+[node name="Sprite3D2" type="Sprite3D" parent="." unique_id=556680675]
+transform = Transform3D(0.6179675, 0, 0.8073475, 0, 1.2616583, 0, -1.1313463, 0, 0.4409917, -2520.0854, 115.53722, -1428.4929)
+material_override = SubResource("StandardMaterial3D_wgwwp")
+offset = Vector2(0, 150)
+pixel_size = 1.5
+double_sided = false
+no_depth_test = true
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("2_8r6d8")
+
+[node name="Sprite3D6" type="Sprite3D" parent="." unique_id=1584318579]
+transform = Transform3D(0.6179675, 0, 0.8073475, 0, 1.2616583, 0, -1.1313463, 0, 0.4409917, -2210.9314, 115.53722, -1428.4929)
+material_override = SubResource("StandardMaterial3D_xj61e")
+offset = Vector2(0, 150)
+pixel_size = 1.5
+double_sided = false
+no_depth_test = true
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("4_1qfjj")
+
+[node name="Sprite3D3" type="Sprite3D" parent="." unique_id=324187088]
+transform = Transform3D(0.9412621, 0, 0.3376766, 0, 1, 0, -0.3376766, 0, 0.9412621, -361.5148, -22.267014, -1230.4563)
+material_override = SubResource("StandardMaterial3D_778ld")
+offset = Vector2(0, 150)
+pixel_size = 1.0
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("3_tnvmt")
+
+[node name="Sprite3D4" type="Sprite3D" parent="." unique_id=1154487740]
+transform = Transform3D(0.9494075, 0, 0.31404665, 0, 1, 0, -0.31404665, 0, 0.9494075, -493.78314, -34.919754, -1604.2051)
+material_override = SubResource("StandardMaterial3D_178cp")
+offset = Vector2(0, 150)
+pixel_size = 1.2
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("3_tnvmt")
+
+[node name="Sprite3D5" type="Sprite3D" parent="." unique_id=661747584]
+transform = Transform3D(0.97590774, 0, 0.2181837, 0, 1, 0, -0.2181837, 0, 0.97590774, -462.0293, -2.4676933, -2095.0012)
+material_override = SubResource("StandardMaterial3D_rksje")
+offset = Vector2(0, 150)
+pixel_size = 1.3
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("4_rksje")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=919076118]
+mesh = SubResource("BoxMesh_gje46")
