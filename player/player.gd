@@ -6,6 +6,8 @@ extends CharacterBody3D
 @export var crouch_speed: float = 2.0
 @export var acceleration: float = 12.0
 @export var gravity: float = 18.0
+@export var jump_velocity: float = 6.6
+@export var fall_gravity_multiplier: float = 0.65
 
 @export_group("Camera & Lean")
 @export var mouse_sensitivity: float = 0.0022
@@ -65,6 +67,7 @@ var _capsule: CapsuleShape3D
 # crouching toggle
 var is_crouching: bool = false
 
+
 var _footstep_noise_timer: float = 0.0
 
 var _can_restart: bool = false
@@ -112,7 +115,13 @@ func _unhandled_input(event: InputEvent) -> void:
 func _physics_process(delta: float) -> void:
 	# 1. Gravity
 	if not is_on_floor():
-		velocity.y -= gravity * delta
+		if velocity.y > 0.0:
+			velocity.y -= gravity * delta
+		else:
+			velocity.y -= gravity * fall_gravity_multiplier * delta
+
+	if Input.is_action_just_pressed("jump") and is_on_floor():
+		velocity.y = jump_velocity
 
 	# 2. Toggle Crouch (and stand up automatically if sprinting forward)
 	if Input.is_action_just_pressed("crouch"):

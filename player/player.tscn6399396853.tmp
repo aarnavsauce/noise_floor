@@ -1,0 +1,204 @@
+[gd_scene format=3 uid="uid://b4e44fj3q3054"]
+
+[ext_resource type="Script" uid="uid://d4j1y4nabr1cr" path="res://player/player.gd" id="1_oul6g"]
+[ext_resource type="AudioStream" uid="uid://cvxywcdkd1414" path="res://audio/player/footstep.wav" id="2_hg6s5"]
+[ext_resource type="Script" uid="uid://cq87cj0mh08n4" path="res://player/weapon_manager.gd" id="2_rkbax"]
+[ext_resource type="AudioStream" uid="uid://ceixq4ilybjwp" path="res://audio/player/hurt.wav" id="3_8t03j"]
+[ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="3_yw30f"]
+[ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="4_qjkh3"]
+[ext_resource type="Script" uid="uid://ba3pefcudvknl" path="res://player/crosshair.gd" id="5_qjkh3"]
+[ext_resource type="Script" uid="uid://de3l2ghcro7dm" path="res://weapons/weapon_data.gd" id="6_2ieo8"]
+[ext_resource type="Script" uid="uid://b0deqvuby6b0q" path="res://core/components/health_component.gd" id="6_boad6"]
+[ext_resource type="Resource" uid="uid://dyre2wm5rnukn" path="res://weapons/pistol.tres" id="7_ebec5"]
+[ext_resource type="Script" uid="uid://fhegefxvf2be" path="res://core/components/hitbox_component.gd" id="7_rgyib"]
+[ext_resource type="Shader" uid="uid://6gor7vwxffkk" path="res://shader/retro_post.gdshader" id="10_ebec5"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_xq1k7"]
+radius = 0.4
+height = 1.8
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yllr7"]
+shader = ExtResource("10_ebec5")
+shader_parameter/color_levels = 4.0
+shader_parameter/dither_strength = 0.999999977648
+shader_parameter/dither_pixel_scale = 1.0
+shader_parameter/grain_strength = 0.025
+shader_parameter/contrast = 1.05
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_hg6s5"]
+radius = 0.42
+height = 1.75
+
+[node name="Player" type="CharacterBody3D" unique_id=1838445125 groups=["player"]]
+collision_layer = 2
+script = ExtResource("1_oul6g")
+sfx_footstep = ExtResource("2_hg6s5")
+sfx_hurt = ExtResource("3_8t03j")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=556589937]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_xq1k7")
+
+[node name="HeadPivot" type="Node3D" parent="." unique_id=851292009]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+
+[node name="LeanPivot" type="Node3D" parent="HeadPivot" unique_id=1622279990]
+
+[node name="Camera3D" type="Camera3D" parent="HeadPivot/LeanPivot" unique_id=316062308]
+current = true
+
+[node name="AudioListener3D" type="AudioListener3D" parent="HeadPivot/LeanPivot/Camera3D" unique_id=1844288363]
+current = true
+
+[node name="WallRay" type="RayCast3D" parent="HeadPivot/LeanPivot/Camera3D" unique_id=212289149]
+
+[node name="WeaponViewmodel" type="Node3D" parent="HeadPivot/LeanPivot" unique_id=390130061]
+
+[node name="LeanCast" type="RayCast3D" parent="HeadPivot" unique_id=461611373]
+
+[node name="WeaponManager" type="Node" parent="." unique_id=505071640 node_paths=PackedStringArray("camera", "wall_ray", "viewmodel")]
+script = ExtResource("2_rkbax")
+weapon_data = ExtResource("3_yw30f")
+loadout = Array[ExtResource("6_2ieo8")]([ExtResource("7_ebec5"), ExtResource("3_yw30f")])
+bullet_scene = ExtResource("4_qjkh3")
+camera = NodePath("../HeadPivot/LeanPivot/Camera3D")
+wall_ray = NodePath("../HeadPivot/LeanPivot/Camera3D/WallRay")
+viewmodel = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel")
+
+[node name="WeaponAudio" type="AudioStreamPlayer" parent="WeaponManager" unique_id=1832643375]
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=241968386]
+
+[node name="Crosshair" type="Control" parent="HUD" unique_id=1812429373]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("5_qjkh3")
+
+[node name="HealthLabel" type="Label" parent="HUD" unique_id=358656262]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -20.0
+offset_top = -23.0
+offset_right = 20.0
+grow_horizontal = 2
+grow_vertical = 0
+offset_transform_enabled = true
+theme_override_font_sizes/font_size = 16
+
+[node name="AmmoLabel" type="Label" parent="HUD" unique_id=1264972583]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -47.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="FireModeLabel" type="Label" parent="HUD" unique_id=1626686269]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -77.0
+offset_right = -24.0
+offset_bottom = -54.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="MedkitLabel" type="Label" parent="HUD" unique_id=2080334784]
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -64.0
+offset_top = -107.0
+offset_right = -24.0
+offset_bottom = -84.0
+grow_horizontal = 0
+grow_vertical = 0
+
+[node name="DamageFlash" type="ColorRect" parent="HUD" unique_id=978209255]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.92947316, 0.3133042, 0.24780053, 0)
+
+[node name="DeathCanvasLayer" type="CanvasLayer" parent="." unique_id=1067889988]
+layer = 20
+
+[node name="DeathScreen" type="ColorRect" parent="DeathCanvasLayer" unique_id=898187339]
+process_mode = 3
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.003921569)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DeathCanvasLayer/DeathScreen" unique_id=1353362387]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="KilledLabel" type="Label" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=979552884]
+layout_mode = 2
+text = "KIA - SIGNAL LOST"
+
+[node name="RestartButton" type="Button" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=1734399821]
+layout_mode = 2
+focus_mode = 0
+text = "Restart Zone"
+
+[node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=522589018]
+
+[node name="DitherOverlay" type="ColorRect" parent="PostProcessLayer" unique_id=1432243377]
+material = SubResource("ShaderMaterial_yllr7")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="HealthComponent" type="Node" parent="." unique_id=745474343]
+script = ExtResource("6_boad6")
+
+[node name="PlayerHitbox" type="Area3D" parent="." unique_id=312227394 node_paths=PackedStringArray("health_component")]
+collision_layer = 2
+collision_mask = 0
+script = ExtResource("7_rgyib")
+health_component = NodePath("../HealthComponent")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="PlayerHitbox" unique_id=117088248]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+shape = SubResource("CapsuleShape3D_hg6s5")
+
+[node name="PlayerAudio" type="AudioStreamPlayer" parent="." unique_id=931499043]
