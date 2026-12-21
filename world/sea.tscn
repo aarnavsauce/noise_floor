@@ -1,0 +1,31 @@
+[gd_scene format=3 uid="uid://cd2xbvyr2vykn"]
+
+[ext_resource type="Script" uid="uid://c3kwh4xpkpscx" path="res://world/sea.gd" id="1_dgw6r"]
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_pqvdi"]
+size = Vector2(1000, 1000)
+
+[sub_resource type="FastNoiseLite" id="FastNoiseLite_pqvdi"]
+noise_type = 3
+frequency = 0.04
+
+[sub_resource type="NoiseTexture2D" id="NoiseTexture2D_xj61e"]
+generate_mipmaps = false
+noise = SubResource("FastNoiseLite_pqvdi")
+seamless = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4kxhb"]
+albedo_color = Color(0.23137255, 0.22352941, 0.24313726, 1)
+metallic = 0.1
+roughness = 0.25
+normal_enabled = true
+normal_texture = SubResource("NoiseTexture2D_xj61e")
+clearcoat_enabled = true
+uv1_scale = Vector3(10, 10, 10)
+texture_filter = 0
+
+[node name="Sea" type="MeshInstance3D" unique_id=624936169]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.48049545, 0)
+mesh = SubResource("PlaneMesh_pqvdi")
+surface_material_override/0 = SubResource("StandardMaterial3D_4kxhb")
+script = ExtResource("1_dgw6r")
