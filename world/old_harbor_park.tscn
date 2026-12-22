@@ -14,9 +14,12 @@
 [ext_resource type="Texture2D" uid="uid://blfmy1rfm7gss" path="res://world/skybox/early_morning.png" id="10_oi5me"]
 [ext_resource type="PackedScene" uid="uid://cwf68s2q6acus" path="res://world/buildings/100GazeboShade.tscn" id="10_ydf3k"]
 [ext_resource type="Texture2D" uid="uid://cesa37hnba3p0" path="res://textures/environment/Grass 1.png" id="11_eerdx"]
-[ext_resource type="Script" uid="uid://dhatxci8kudws" path="res://ai/squad_blackboard.gd" id="12_eerdx"]
 [ext_resource type="PackedScene" uid="uid://dtcd66hwpafbk" path="res://world/oldharborpark/zones/100_front_row.tscn" id="12_j3ovx"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="13_eidlm"]
+[ext_resource type="Script" uid="uid://crcdlaqlsdb8i" path="res://ai/enemy_spawner.gd" id="16_j3ovx"]
+[ext_resource type="Script" uid="uid://bg1lf6k5nurf7" path="res://ai/enemy_spawn_data.gd" id="17_w00qy"]
+[ext_resource type="Script" uid="uid://bigp0i50755cy" path="res://sounds/audio_path.gd" id="19_8boxl"]
+[ext_resource type="AudioStream" uid="uid://brkwxrtmmyrgc" path="res://sounds/the bay.mp3" id="19_pn13i"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_be8ea"]
 size = Vector2(600, 600)
@@ -84,42 +87,42 @@ data = PackedVector3Array(0, 0, 0, 4, 0, 4, 0, 0, 4, 0, 0, 4, 4, 0, 4, 4, 0, 8, 
 
 [sub_resource type="Curve3D" id="Curve3D_xj61e"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 163.0961, 4.802029, 86.52256, 0, 0, 0, 0, 0, 0, 40.95786, 4.704787, 132.35617, 0, 0, 0, 0, 0, 0, -17.549253, 4.999652, 154.7617, 0, 0, 0, 0, 0, 0, -105.976295, 5.3381824, -91.100174),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 163.0961, 4.685789, 86.52256, 0, 0, 0, 0, 0, 0, 40.95786, 4.704787, 132.35617, 0, 0, 0, 0, 0, 0, -17.549253, 4.741097, 154.7617, 0, 0, 0, 0, 0, 0, -105.976295, 4.762535, -91.100174),
 "tilts": PackedFloat32Array(0, 0, 0, 0)
 }
 point_count = 4
 
 [sub_resource type="Curve3D" id="Curve3D_pqvdi"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 40.34616, 4.967662, 220.96188, 0, 0, 0, 0, 0, 0, 61.082546, 4.9993653, 197.31732, 0, 0, 0, 0, 0, 0, 38.67237, 4.999652, 129.72345, 0, 0, 0, 0, 0, 0, -22.844427, 5.4473553, -38.11156, 0, 0, 0, 0, 0, 0, -106.27258, 5.5692515, -87.60221),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 40.34616, 5.24529, 220.96188, 0, 0, 0, 0, 0, 0, 61.082546, 5.318782, 197.31732, 0, 0, 0, 0, 0, 0, 38.67237, 5.30103, 129.72345, 0, 0, 0, 0, 0, 0, -22.844427, 5.330295, -38.11156, 0, 0, 0, 0, 0, 0, -106.27258, 5.3459697, -87.60221),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
 point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_4kxhb"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 150.47955, 5.0449724, 90.10719, 0, 0, 0, 0, 0, 0, 143.2254, 4.987602, 72.51858, 0, 0, 0, 0, 0, 0, 75.67064, 4.9605746, 33.313023, 0, 0, 0, 0, 0, 0, 53.401913, 5.326284, 41.659298),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 150.47955, 4.9409385, 90.10719, 0, 0, 0, 0, 0, 0, 143.2254, 4.987603, 72.51858, 0, 0, 0, 0, 0, 0, 75.67064, 4.9605746, 33.313023, 0, 0, 0, 0, 0, 0, 66.093185, 4.9911413, 36.961674),
 "tilts": PackedFloat32Array(0, 0, 0, 0)
 }
 point_count = 4
 
 [sub_resource type="Curve3D" id="Curve3D_8muns"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 140.8478, 4.9037566, 92.89445, 0, 0, 0, 0, 0, 0, 153.54416, 4.924986, 127.745575, 0, 0, 0, 0, 0, 0, 107.99995, 4.868238, 143.46153, 0, 0, 0, 0, 0, 0, 105.87691, 4.938346, 159.10457, 0, 0, 0, 0, 0, 0, 92.046745, 5.136139, 163.38777, 0, 0, 0, 0, 0, 0, 75.21103, 4.814952, 121.06312),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 140.8478, 5.147005, 92.89445, 0, 0, 0, 0, 0, 0, 153.54416, 5.1976647, 127.745575, 0, 0, 0, 0, 0, 0, 107.99995, 5.1880584, 143.46153, 0, 0, 0, 0, 0, 0, 105.87691, 5.1969814, 159.10457, 0, 0, 0, 0, 0, 0, 92.046745, 5.2417316, 163.38777, 0, 0, 0, 0, 0, 0, 75.21103, 5.194211, 121.06312),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
 }
 point_count = 6
 
 [sub_resource type="Curve3D" id="Curve3D_5b5oj"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 90.82009, 4.9037642, 113.41727, 0, 0, 0, 0, 0, 0, 60.624985, 4.814954, 34.543564),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 90.82009, 5.1954703, 113.41727, 0, 0, 0, 0, 0, 0, 60.503605, 5.211705, 34.198223),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
 
 [sub_resource type="Curve3D" id="Curve3D_oi5me"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 196.30516, 4.88321, 1.1515198, 0, 0, 0, 0, 0, 0, 83.10921, 5.178505, 44.906654, 0, 0, 0, 0, 0, 0, 35.41548, 4.9249935, 62.854584, 0, 0, 0, 0, 0, 0, -12.83902, 5.321853, -72.9418, 0, 0, 0, 0, 0, 0, -36.17462, 5.2178, -138.40999),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 196.30516, 5.2820735, 1.1515198, 0, 0, 0, 0, 0, 0, 83.10921, 5.2694206, 44.906654, 0, 0, 0, 0, 0, 0, 35.41548, 5.211832, 62.854584, 0, 0, 0, 0, 0, 0, -2.5705643, 5.252396, -44.188423, 0, 0, 0, 0, 0, 0, -36.17462, 5.2178, -138.40999),
 "tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
 point_count = 5
@@ -133,7 +136,7 @@ point_count = 2
 
 [sub_resource type="Curve3D" id="Curve3D_eerdx"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 6.8765335, 4.999652, 32.584602, 0, 0, 0, 0, 0, 0, -190.97878, 4.9249935, 109.72252),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 6.8765335, 4.888942, 32.584602, 0, 0, 0, 0, 0, 0, -190.97878, 4.9249935, 109.72252),
 "tilts": PackedFloat32Array(0, 0)
 }
 point_count = 2
@@ -147,7 +150,7 @@ point_count = 2
 
 [sub_resource type="Curve3D" id="Curve3D_ydf3k"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 43.248077, 4.6748543, 18.770138, 0, 0, 0, 0, 0, 0, -92.31714, 4.591586, 72.73276, 0, 0, 0, 0, 0, 0, -153.51921, 4.325523, 97.69206),
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 35.00951, 4.5430384, 22.726974, 0, 0, 0, 0, 0, 0, -92.31714, 4.5293036, 72.73276, 0, 0, 0, 0, 0, 0, -153.51921, 4.492616, 97.69206),
 "tilts": PackedFloat32Array(0, 0, 0)
 }
 point_count = 3
@@ -158,6 +161,11 @@ albedo_texture = ExtResource("11_eerdx")
 uv1_scale = Vector3(0.165, 0.165, 0.165)
 uv1_triplanar = true
 texture_filter = 0
+
+[sub_resource type="Resource" id="Resource_j3ovx"]
+script = ExtResource("17_w00qy")
+scene = ExtResource("13_eidlm")
+metadata/_custom_type_script = "uid://bg1lf6k5nurf7"
 
 [sub_resource type="PanoramaSkyMaterial" id="PanoramaSkyMaterial_6chj0"]
 panorama = ExtResource("10_oi5me")
@@ -186,10 +194,17 @@ volumetric_fog_density = 0.2235
 volumetric_fog_length = 90.12
 volumetric_fog_detail_spread = 4.3922586
 
+[sub_resource type="Curve3D" id="Curve3D_8boxl"]
+_data = {
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, -202.1019, -3.592949, -279.26236, 0, 0, 0, 0, 0, 0, -221.43953, -2.7879715, -209.01642, 0, 0, 0, 0, 0, 0, -189.78482, -2.337494, -169.84209, 0, 0, 0, 0, 0, 0, -170.1805, -2.2674408, -131.81976, 0, 0, 0, 0, 0, 0, -163.17996, -1.0343323, -90.32602, 0, 0, 0, 0, 0, 0, -106.45026, -0.58948517, -57.686275, 0, 0, 0, 0, 0, 0, -46.18425, -0.6878395, -25.304218, 0, 0, 0, 0, 0, 0, -13.000446, -0.9611702, -5.29438, 0, 0, 0, 0, 0, 0, 12.792046, -0.9618988, 10.860386, 0, 0, 0, 0, 0, 0, 25.42358, 0.18733978, 28.292461, 0, 0, 0, 0, 0, 0, 39.78847, -0.9732628, 42.358715, 0, 0, 0, 0, 0, 0, 59.358997, -0.79979324, 54.2242, 0, 0, 0, 0, 0, 0, 88.37227, -1.0445709, 72.283066, 0, 0, 0, 0, 0, 0, 106.479385, -0.8408947, 83.709, 0, 0, 0, 0, 0, 0, 121.47797, -1.1810608, 92.51486, 0, 0, 0, 0, 0, 0, 135.11243, -0.7555084, 101.44354, 0, 0, 0, 0, 0, 0, 142.76141, -0.5894623, 106.45424, 0, 0, 0, 0, 0, 0, 149.76266, -0.74284744, 110.47197, 0, 0, 0, 0, 0, 0, 168.94736, -0.62895584, 120.34891, 0, 0, 0, 0, 0, 0, 173.43266, -1.311018, 128.65802, 0, 0, 0, 0, 0, 0, 170.27956, -1.3890438, 139.59172, 0, 0, 0, 0, 0, 0, 147.83563, -2.0158997, 157.55176, 0, 0, 0, 0, 0, 0, 137.36649, -2.3023357, 171.3024, 0, 0, 0, 0, 0, 0, 138.61588, -1.9832993, 183.17497, 0, 0, 0, 0, 0, 0, 147.22308, -2.310789, 191.82433, 0, 0, 0, 0, 0, 0, 170.15988, -1.6230526, 210.08856, 0, 0, 0, 0, 0, 0, 189.89966, -1.2556419, 222.04597, 0, 0, 0, 0, 0, 0, 206.39955, -1.0014191, 230.21948, 0, 0, 0, 0, 0, 0, 238.98145, -0.93523407, 244.80241),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+}
+point_count = 29
+
 [node name="OldHarborPark" type="Node3D" unique_id=2033100665]
 
 [node name="Player" parent="." unique_id=1838445125 instance=ExtResource("2_s0lhq")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 137.18707, 4.0604844, 57.22446)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 167.64919, 4.0604825, 84.82991)
 
 [node name="MapRef" type="MeshInstance3D" parent="." unique_id=1435206832]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
@@ -266,7 +281,7 @@ transform = Transform3D(0.9357715, 0, 0.35260704, 0, 1, 0, -0.35260704, 0, 0.935
 transform = Transform3D(-0.81412125, 0, -0.35260695, 0, 1, 0, 0.30676806, 0, -0.9357715, 44.529205, 15.500008, 64.34079)
 
 [node name="CSGBox3D3" parent="NavigationRegion3D/Buildings" unique_id=1556987676 instance=ExtResource("6_4kxhb")]
-transform = Transform3D(0.3067681, 0, -0.9357715, 0, 1, 0, 0.81412125, 0, 0.35260698, 82.002266, 15.500014, 194.24446)
+transform = Transform3D(0.3067681, 0, -0.9357715, 0, 1, 0, 0.81412125, 0, 0.35260698, 73.127335, 15.500014, 171.09637)
 
 [node name="CSGBox3D14" parent="NavigationRegion3D/Buildings" unique_id=1467869036 instance=ExtResource("6_4kxhb")]
 transform = Transform3D(0.83283657, 0, 0.27150735, 0, 0.685, 0, -0.31382012, 0, 0.7205441, -11.601784, 11.87751, 83.43754)
@@ -681,6 +696,32 @@ depth = 0.15
 
 [node name="100FrontRow" parent="NavigationRegion3D" unique_id=942037106 instance=ExtResource("12_j3ovx")]
 
+[node name="EnemySpawner1" type="Node3D" parent="NavigationRegion3D/100FrontRow" unique_id=1275969569]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.422325, 4.1041813, 82.38463)
+script = ExtResource("16_j3ovx")
+enemy_pool = Array[ExtResource("17_w00qy")]([SubResource("Resource_j3ovx")])
+spawn_radius = 3.0
+min_spawn_distance = 12.0
+max_spawn_distance = 85.0
+check_interval = 0.25
+respawn_when_cleared = true
+
+[node name="100Backside" type="Node3D" parent="NavigationRegion3D" unique_id=550825954]
+
+[node name="100BackGrass" type="CSGPolygon3D" parent="NavigationRegion3D/100Backside" unique_id=2087541549]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 134.29727, 4.05, 145.80829)
+material_override = SubResource("StandardMaterial3D_ydf3k")
+use_collision = true
+polygon = PackedVector2Array(-0.2694397, -28.14833, -15.441887, -32.725372, -31.334717, -37.87256, -30.375053, -28.72493, -22.283478, -20.637405, -18.030518, -13.3667755, -16.993011, -4.9562683, -11.089615, -3.165985, 7.192566, 3.6610718, 15.445236, 6.986145, 20.331146, 8.862183, 21.96579, 8.002106, 22.292023, 5.8222656, 22.231216, 1.8688507, 21.571304, -3.0736694, 21.561905, -7.4200897, 22.469513, -10.5923, 23.842636, -14.809067, 23.511978, -18.985245, 19.80426, -23.637215, 9.160416, -24.831635)
+depth = 0.15
+
+[node name="100BackGrass2" type="CSGPolygon3D" parent="NavigationRegion3D/100Backside" unique_id=346265074]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 141.68895, 4.05, 182.06952)
+material_override = SubResource("StandardMaterial3D_ydf3k")
+use_collision = true
+polygon = PackedVector2Array(12.785019, -33.801086, -15.863075, -34.283676, -69.35675, -34.300446, -84.80799, -33.333466, -79.1333, -27.097061, -72.83745, -19.204437, -68.79073, -16.322388, -44.698463, -9.264145, -23.084503, -2.7645874, -12.11171, 0.43437195, -3.7045746, 3.3905334, 6.1955414, 4.789337, 14.287979, 5.736435, 19.23198, 8.27803, 25.250992, 9.811401, 30.156845, 7.2319183, 36.573715, 4.2664948, 44.49025, 0.3508911, 45.783524, -23.211014, 45.560516, -35.043396, 37.22043, -34.02556, 29.162155, -33.79207)
+depth = 0.15
+
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1247044958]
 transform = Transform3D(-0.4226183, -0.15270324, 0.89335066, 0, 0.98570347, 0.16848937, -0.9063077, 0.071206704, -0.41657633, 0, 103.304504, 0)
 light_color = Color(0.95703125, 0.6017534, 0.18746476, 1)
@@ -696,108 +737,18 @@ environment = SubResource("Environment_yaqs6")
 [node name="Billboard_Skyline" parent="." unique_id=1546611694 instance=ExtResource("6_xj61e")]
 transform = Transform3D(0.9654167, 0, -0.26071167, 0, 1, 0, 0.26071167, 0, 0.9654167, 66.39828, 4.407387, -7.591713)
 
-[node name="SquadAlpha" type="Node" parent="." unique_id=1757872970]
-script = ExtResource("12_eerdx")
+[node name="Path3D" type="Path3D" parent="." unique_id=1465874209]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 45.390377, 4.58947, -32.04421)
+curve = SubResource("Curve3D_8boxl")
+script = ExtResource("19_8boxl")
 
-[node name="EnemyBot4" parent="SquadAlpha" unique_id=1115478494 instance=ExtResource("13_eidlm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.81937, 4.1041813, 85.69714)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-max_squad_wander_radius = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-separation_radius = null
-separation_strength = null
-
-[node name="EnemyBot5" parent="SquadAlpha" unique_id=460729896 instance=ExtResource("13_eidlm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.26585, 4.104181, 81.50636)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-patrol_points = null
-rush_range = null
-max_squad_wander_radius = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-separation_radius = null
-separation_strength = null
-
-[node name="EnemyBot6" parent="SquadAlpha" unique_id=118231531 instance=ExtResource("13_eidlm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 108.7643, 4.10418, 84.536446)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-patrol_points = null
-rush_range = null
-max_squad_wander_radius = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-separation_radius = null
-separation_strength = null
-
-[node name="EnemyBot7" parent="SquadAlpha" unique_id=1525482300 instance=ExtResource("13_eidlm")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.329094, 4.10418, 79.13709)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-patrol_points = null
-rush_range = null
-max_squad_wander_radius = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-separation_radius = null
-separation_strength = null
+[node name="AudioStreamPlayer3D" type="AudioStreamPlayer3D" parent="Path3D" unique_id=2120870721]
+stream = ExtResource("19_pn13i")
+volume_db = -12.0
+unit_size = 15.0
+max_db = 0.0
+autoplay = true
+max_distance = 60.0
+panning_strength = 1.5
+attenuation_filter_db = -15.0
+parameters/looping = true

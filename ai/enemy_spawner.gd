@@ -1,0 +1,141 @@
+class_name EnemySpawner
+extends Node3D
+
+@export_group("Budget & Roster")
+@export var total_budget: int = 5
+@export var enemy_pool: Array[EnemySpawnData] = []
+@export var squad_blackboard: SquadBlackboard # Leave empty to auto-create one for this squad
+@export var spawn_radius: float = 4.0         # Spread spawned bots around the spawner
+
+@export_group("Visibility & Distance Rules")
+@export var min_spawn_distance: float = 25.0  # Won't spawn if player is closer than this
+@export var max_spawn_distance: float = 120.0 # Optional: wait until player is in the area
+@export var view_dot_threshold: float = 0.5   # > 0.5 means roughly inside the player's forward cone
+@export var require_no_los: bool = true       # Even if out of cone, check wall obstruction
+@export var check_interval: float = 0.5       # How often to check spawn conditions (seconds)
+
+@export_group("Respawn")
+@export var respawn_when_cleared: bool = false
+@export var respawn_delay: float = 45.0
+
+var _has_spawned: bool = false
+var _spawned_bots: Array[EnemyBot] = []
+var _check_timer: float = 0.0
+var _respawn_timer: float = 0.0
+var _player: Node3D = null
+
+func _ready() -> void:
+	_player = get_tree().get_first_node_in_group("player") as Node3D
+
+	if not squad_blackboard:
+		squad_blackboard = SquadBlackboard.new()
+		squad_blackboard.name = name + "_Blackboard"
+		add_child(squad_blackboard)
+
+func _process(delta: float) -> void:
+	if not _player:
+		_player = get_tree().get_first_node_in_group("player") as Node3D
+		return
+
+	if _has_spawned:
+		if respawn_when_cleared:
+			_handle_respawn(delta)
+		return
+
+	_check_timer -= delta
+	if _check_timer > 0.0:
+		return
+	_check_timer = check_interval
+
+	if _can_spawn_now():
+		_spawn_squad()
+
+func _can_spawn_now() -> bool:
+	if enemy_pool.is_empty() or total_budget <= 0:
+		return false
+
+	var dist := global_position.distance_to(_player.global_position)
+	if dist < min_spawn_distance or dist > max_spawn_distance:
+		return false
+
+	# Check if spawner is inside the player's camera view
+	var cam := get_viewport().get_camera_3d()
+	if cam:
+		var to_spawner := (global_position - cam.global_position).normalized()
+		var cam_forward := -cam.global_transform.basis.z
+		var in_view_cone := cam_forward.dot(to_spawner) > view_dot_threshold
+
+		if in_view_cone:
+			if not require_no_los:
+				return false
+			# If a wall blocks the player's view, it's still safe to spawn
+			var space := get_world_3d().direct_space_state
+			var ray_from := cam.global_position
+			var ray_to := global_position + Vector3.UP * 1.2
+			var query := PhysicsRayQueryParameters3D.create(ray_from, ray_to)
+			query.collision_mask = 1 # World geometry layer
+			var hit := space.intersect_ray(query)
+			if hit.is_empty():
+				return false # Player has clear line of sight to the spawn point
+
+	return true
+
+func _spawn_squad() -> void:
+	_has_spawned = true
+	_spawned_bots.clear()
+
+	var remaining_budget := total_budget
+	var nav_map := get_world_3d().navigation_map
+
+	while remaining_budget > 0:
+		# Filter to enemy types we can still afford
+		var affordable: Array[EnemySpawnData] = []
+		var total_weight := 0.0
+		for entry in enemy_pool:
+			if entry and entry.scene and entry.cost > 0 and entry.cost <= remaining_budget:
+				affordable.append(entry)
+				total_weight += entry.weight
+
+		if affordable.is_empty():
+			break
+
+		var picked := _pick_weighted(affordable, total_weight)
+		remaining_budget -= picked.cost
+
+		# Pick a spread-out spot snapped to the NavMesh
+		var offset := Vector3(randf_range(-spawn_radius, spawn_radius), 0.0, randf_range(-spawn_radius, spawn_radius))
+		var spawn_pos := global_position + offset
+		if NavigationServer3D.map_get_iteration_id(nav_map) != 0:
+			var snapped := NavigationServer3D.map_get_closest_point(nav_map, spawn_pos)
+			if snapped != Vector3.ZERO:
+				spawn_pos = snapped
+
+		var bot := picked.scene.instantiate() as EnemyBot
+		if not bot:
+			continue
+
+		bot.blackboard = squad_blackboard
+		get_parent().add_child(bot)
+		bot.global_position = spawn_pos
+		bot._home_pos = spawn_pos
+		_spawned_bots.append(bot)
+
+func _pick_weighted(entries: Array[EnemySpawnData], total_weight: float) -> EnemySpawnData:
+	var roll := randf() * total_weight
+	var cumulative := 0.0
+	for entry in entries:
+		cumulative += entry.weight
+		if roll <= cumulative:
+			return entry
+	return entries.back()
+
+func _handle_respawn(delta: float) -> void:
+	# Clean out dead/freed bots
+	_spawned_bots = _spawned_bots.filter(func(b): return is_instance_valid(b) and b.health.current_health > 0.0)
+	if _spawned_bots.is_empty():
+		_respawn_timer += delta
+		if _respawn_timer >= respawn_delay:
+			_respawn_timer = 0.0
+			_has_spawned = false
+	else:
+		_respawn_timer = 0.0

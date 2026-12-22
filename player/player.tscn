@@ -1,9 +1,9 @@
 [gd_scene format=3 uid="uid://b4e44fj3q3054"]
 
 [ext_resource type="Script" uid="uid://d4j1y4nabr1cr" path="res://player/player.gd" id="1_oul6g"]
-[ext_resource type="AudioStream" uid="uid://cvxywcdkd1414" path="res://audio/player/footstep.wav" id="2_hg6s5"]
+[ext_resource type="AudioStream" uid="uid://lytwrfgpfdwj" path="res://audio/player/footstep.mp3" id="2_ebec5"]
 [ext_resource type="Script" uid="uid://cq87cj0mh08n4" path="res://player/weapon_manager.gd" id="2_rkbax"]
-[ext_resource type="AudioStream" uid="uid://ceixq4ilybjwp" path="res://audio/player/hurt.wav" id="3_8t03j"]
+[ext_resource type="AudioStream" uid="uid://cccku1llv6g6" path="res://audio/enemy/man_hurt.mp3" id="3_ebec5"]
 [ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="3_yw30f"]
 [ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="4_qjkh3"]
 [ext_resource type="Script" uid="uid://ba3pefcudvknl" path="res://player/crosshair.gd" id="5_qjkh3"]
@@ -32,8 +32,8 @@ height = 1.75
 [node name="Player" type="CharacterBody3D" unique_id=1838445125 groups=["player"]]
 collision_layer = 2
 script = ExtResource("1_oul6g")
-sfx_footstep = ExtResource("2_hg6s5")
-sfx_hurt = ExtResource("3_8t03j")
+sfx_footstep = ExtResource("2_ebec5")
+sfx_hurt = ExtResource("3_ebec5")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=556589937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
