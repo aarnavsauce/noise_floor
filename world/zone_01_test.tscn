@@ -160,32 +160,31 @@ environment = SubResource("Environment_05ad6")
 
 [node name="Player" parent="." unique_id=1838445125 instance=ExtResource("2_xq1k7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1525288, 1.6975886, 13.352409)
-medkits = 0
 sfx_heal = ExtResource("13_1u2tf")
 
 [node name="TargetDummy" parent="." unique_id=1460145919 instance=ExtResource("3_3ny5e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9634795, 1.6975098, -1.8130188)
 
-[node name="SquadAlpha" type="Node" parent="." unique_id=1685315483]
+[node name="SquadAlpha" type="Node" parent="." unique_id=1757872970]
 script = ExtResource("5_bcf4f")
 
 [node name="EnemyBot" parent="SquadAlpha" unique_id=460729896 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 10.387104, 1.6975884, -10.633581)
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -1.3751135, 3.836535, -10.633581)
 
-[node name="EnemyBot3" parent="SquadAlpha" unique_id=353799315 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 0.99387074, 1.6975884, -10.633581)
+[node name="EnemyBot3" parent="SquadAlpha" unique_id=1162097692 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 0.99387074, 3.836535, -10.633581)
 
-[node name="EnemyBot5" parent="SquadAlpha" unique_id=1801939899 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -2.5721574, 1.6975884, -6.147468)
+[node name="EnemyBot5" parent="SquadAlpha" unique_id=1632587816 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -2.5721574, 3.836535, -6.147468)
 
-[node name="EnemyBot6" parent="SquadAlpha" unique_id=592213985 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 10.387104, 1.6975884, 2.003518)
+[node name="EnemyBot6" parent="SquadAlpha" unique_id=1384964075 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 1.3222399, 3.836535, -3.581266)
 
-[node name="EnemyBot2" parent="SquadAlpha" unique_id=1777698681 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1564043, 1.6975884, 1.6316671)
+[node name="EnemyBot2" parent="SquadAlpha" unique_id=916788801 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1564043, 3.836535, 1.6316671)
 
-[node name="EnemyBot4" parent="SquadAlpha" unique_id=759094984 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.128238, 1.6975884, -1.6891537)
+[node name="EnemyBot4" parent="SquadAlpha" unique_id=1115478494 instance=ExtResource("6_hs6j3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.128238, 3.836535, -1.6891537)
 
 [node name="PickupItem3" parent="." unique_id=270534888 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0260448, 1.6975884, -5.1734514)

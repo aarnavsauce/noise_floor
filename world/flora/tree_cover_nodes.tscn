@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://bpctee46td24i"]
+
+[ext_resource type="Script" uid="uid://cg0uaj6i7k1lq" path="res://ai/cover_node.gd" id="1_wi8vu"]
+
+[node name="Tree Cover Nodes" type="Node3D" unique_id=527291051]
+
+[node name="CoverNode" type="Marker3D" parent="." unique_id=692600857]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+script = ExtResource("1_wi8vu")
+metadata/_custom_type_script = "uid://cg0uaj6i7k1lq"
+
+[node name="CoverNode2" type="Marker3D" parent="." unique_id=1319858362]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -1.5)
+script = ExtResource("1_wi8vu")
+metadata/_custom_type_script = "uid://cg0uaj6i7k1lq"
+
+[node name="CoverNode3" type="Marker3D" parent="." unique_id=1979693784]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.5, 0, -6.556708e-08)
+script = ExtResource("1_wi8vu")
+metadata/_custom_type_script = "uid://cg0uaj6i7k1lq"
+
+[node name="CoverNode4" type="Marker3D" parent="." unique_id=843964963]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.5, 0, 6.556708e-08)
+script = ExtResource("1_wi8vu")
+metadata/_custom_type_script = "uid://cg0uaj6i7k1lq"

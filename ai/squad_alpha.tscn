@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://1l7mjyutotg1"]
+
+[ext_resource type="Script" uid="uid://dhatxci8kudws" path="res://ai/squad_blackboard.gd" id="1_gcu7e"]
+[ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="2_tpkmc"]
+
+[node name="SquadAlpha" type="Node" unique_id=1757872970]
+script = ExtResource("1_gcu7e")
+
+[node name="EnemyBot" parent="." unique_id=460729896 instance=ExtResource("2_tpkmc")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -1.3751135, 3.836535, -10.633581)
+
+[node name="EnemyBot3" parent="." unique_id=1162097692 instance=ExtResource("2_tpkmc")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 0.99387074, 3.836535, -10.633581)
+
+[node name="EnemyBot5" parent="." unique_id=1632587816 instance=ExtResource("2_tpkmc")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -2.5721574, 3.836535, -6.147468)
+
+[node name="EnemyBot6" parent="." unique_id=1384964075 instance=ExtResource("2_tpkmc")]
+transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 1.3222399, 3.836535, -3.581266)
+
+[node name="EnemyBot2" parent="." unique_id=916788801 instance=ExtResource("2_tpkmc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1564043, 3.836535, 1.6316671)
+
+[node name="EnemyBot4" parent="." unique_id=1115478494 instance=ExtResource("2_tpkmc")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.128238, 3.836535, -1.6891537)

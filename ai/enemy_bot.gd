@@ -16,7 +16,15 @@ enum State { PATROL, INVESTIGATE, ENGAGE_COVER, PEEK_AND_FIRE, RELOAD_COVER, AMB
 @export var desperation_hp_ratio: float = 0.35 # bum rush when below 35% hp
 @export var mag_size: int = 12
 @export var reload_time: float = 2.1
+@export var jump_velocity: float = 6.6 # Matches your player's 1.0m clearance
 
+@export_group("Alert & Patrol")
+@export var max_squad_wander_radius: float = 12.0
+@export var max_chase_distance: float = 35.0      # Hard leash from spawn point
+@export var return_home_distance: float = 8.0     # Close enough to resume normal patrol
+@export var detection_speed_close: float = 3.0    # Suspicion/sec at close range (~0.33s)
+@export var detection_speed_far: float = 0.65     # Suspicion/sec at max sight range (~1.5s)
+@export var suspicion_decay_rate: float = 0.45    # How fast suspicion cools down out of sight
 
 @export var first_shot_spread_mult: float = 2.4 # First round of a burst goes wider
 var _is_first_burst_shot: bool = true
@@ -43,16 +51,13 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 # rush range
 @export var rush_range: float = 8.0 # inside this distance, ignore cover and push straight in
 
-@export_group("Alert & Patrol")
-@export var max_squad_wander_radius: float = 12.0 # Max distance from squad centroid while patrolling
-@export var detection_speed_close: float = 3.0    # Suspicion/sec at close range (~0.33s)
-@export var detection_speed_far: float = 0.65     # Suspicion/sec at max sight range (~1.5s)
-@export var suspicion_decay_rate: float = 0.45    # How fast suspicion cools down out of sight
+
 
 var _alert_sfx_cooldown: float = 0.0
 
 var _suspicion: float = 0.0
 var _sees_player_this_frame: bool = false
+var _prev_seen_pos: Vector3 = Vector3.ZERO
 
 @export var separation_radius: float = 2.4
 @export var separation_strength: float = 3.5
@@ -82,6 +87,9 @@ var _player: Node3D = null
 var _reposition_cooldown: float = 0.0
 var _reloads_at_current_cover: int = 0
 
+var _home_pos: Vector3 = Vector3.ZERO
+var _returning_home:bool = false
+
 # blacklist failed/unreachable cover node
 var _last_failed_cover: CoverNode = null
 var _failed_cover_timer: float = 0.0
@@ -104,27 +112,33 @@ var _last_heard_shot_time: float = -10.0 # Seconds since engine start
 var _nav_ready: bool = false
 
 func _ready() -> void:
+	_home_pos = global_position
 	call_deferred("_setup_navigation")
 	add_to_group("enemies")
+
 	health.died.connect(_on_died)
 	health.health_changed.connect(_on_damaged)
 	_player = get_tree().get_first_node_in_group("player")
 	if not blackboard and get_parent() is SquadBlackboard:
 		blackboard = get_parent()
+	nav_agent.link_reached.connect(_on_nav_link_reached)
 
 func _setup_navigation() -> void:
 	await get_tree().physics_frame
 	await get_tree().physics_frame
 	_nav_ready = true
 
+func _on_nav_link_reached(_details: Dictionary) -> void:
+	if is_on_floor():
+		velocity.y = jump_velocity
+
 func _physics_process(delta: float) -> void:
-	
 	if not _nav_ready:
 		return
-	
+
 	if _alert_sfx_cooldown > 0.0:
 		_alert_sfx_cooldown -= delta
-	
+
 	if _muzzle_flash_timer > 0.0:
 		_muzzle_flash_timer -= delta
 		if _muzzle_flash_timer <= 0.0:
@@ -132,8 +146,7 @@ func _physics_process(delta: float) -> void:
 				_muzzle_light.visible = false
 			if _muzzle_quad:
 				_muzzle_quad.visible = false
-				
-				
+
 	if health.current_health <= 0.0:
 		return
 
@@ -144,7 +157,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= 18.0 * delta
 
 	_update_vision(delta)
-	
+
 	if _failed_cover_timer > 0.0:
 		_failed_cover_timer -= delta
 		if _failed_cover_timer <= 0.0:
@@ -157,6 +170,31 @@ func _physics_process(delta: float) -> void:
 		var pe_idle: bool = is_instance_valid(pe) and pe.current_state in [State.PATROL, State.INVESTIGATE]
 		if pe_invalid or pe_idle:
 			blackboard.primary_engager = self if current_state not in [State.PATROL, State.INVESTIGATE] else null
+
+	# Handle returning to zone after exceeding leash
+	if _returning_home:
+		# Re-aggro if the player walks right into the bot's face while it's retreating
+		if _sees_player_this_frame and _player and global_position.distance_to(_player.global_position) < 8.0:
+			_returning_home = false
+			if blackboard:
+				blackboard.report_sighting(_player, self)
+			_enter_state(State.PEEK_AND_FIRE)
+			return
+
+		var dist_home := global_position.distance_to(_home_pos)
+		if dist_home <= return_home_distance:
+			_returning_home = false
+			_enter_state(State.PATROL)
+		else:
+			_move_along_nav(_home_pos, walk_speed, delta)
+			move_and_slide()
+			_update_footsteps(delta)
+			return
+
+	# Trigger leash if combat/investigation dragged the bot too far from its zone
+	if current_state != State.PATROL and global_position.distance_to(_home_pos) > max_chase_distance:
+		_trigger_leash_return()
+		return
 
 	match current_state:
 		State.PATROL:
@@ -177,7 +215,6 @@ func _physics_process(delta: float) -> void:
 	if Engine.get_physics_frames() % 60 == 0:
 		print(name, " | state=", State.keys()[current_state], " | pos=", global_position, " | vel=", velocity, " | floor=", is_on_floor())
 
-		
 	var sep := _get_separation_vector()
 	if sep.length_squared() > 0.001:
 		# Don't shove a bot off its claimed cover spot
@@ -188,8 +225,6 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_update_footsteps(delta)
 	
-	
-	
 # sound function
 func _play_3d(player: AudioStreamPlayer3D, stream: AudioStream, pitch_jitter: float = 0.08) -> void:
 	if not player or not stream:
@@ -197,6 +232,21 @@ func _play_3d(player: AudioStreamPlayer3D, stream: AudioStream, pitch_jitter: fl
 	player.stream = stream
 	player.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	player.play()
+	
+# leash function
+func _trigger_leash_return() -> void:
+	if current_cover:
+		current_cover.release(self)
+		current_cover = null
+	_is_peeking = false
+	_burst_remaining = 0
+	_suspicion = 0.0
+	_returning_home = true
+	if blackboard and blackboard.primary_engager == self:
+		blackboard.primary_engager = null
+	if blackboard:
+		blackboard.is_alerted = false
+	_enter_state(State.PATROL)
 
 # --- VISION & AWARENESS ---
 func _update_vision(delta: float) -> void:
@@ -212,7 +262,7 @@ func _update_vision(delta: float) -> void:
 
 	var to_player := head_pos - eye_pos
 	var dist := to_player.length()
-	var _prev_seen_pos: Vector3 = Vector3.ZERO
+	
 
 	var effective_sight_range := sight_range * (1.2 if solo else 1.0)
 	if "is_crouching" in _player and _player.is_crouching:
@@ -396,7 +446,7 @@ func _pick_new_wander_point() -> void:
 	if NavigationServer3D.map_get_iteration_id(nav_map) == 0:
 		return
 
-	var squad_center := _get_squad_center()
+	var anchor := _home_pos
 
 	for i in range(12):
 		var offset := Vector3(
@@ -404,14 +454,16 @@ func _pick_new_wander_point() -> void:
 			0.0,
 			randf_range(-max_squad_wander_radius, max_squad_wander_radius)
 		)
-		var candidate := NavigationServer3D.map_get_closest_point(nav_map, squad_center + offset)
-		var dist_self := global_position.distance_to(candidate)
-		var dist_squad := squad_center.distance_to(candidate)
+		var candidate := NavigationServer3D.map_get_closest_point(nav_map, anchor + offset)
+		if candidate == Vector3.ZERO:
+			return # No valid navmesh under this zone yet
 
-		if dist_self < 2.5 or dist_squad > max_squad_wander_radius:
+		var dist_self := global_position.distance_to(candidate)
+		var dist_anchor := anchor.distance_to(candidate)
+
+		if dist_self < 2.5 or dist_anchor > max_squad_wander_radius:
 			continue
 
-		# Skip spots too close to where another squadmate already is or is walking
 		var too_close := false
 		for node in get_tree().get_nodes_in_group("enemies"):
 			var other := node as EnemyBot
@@ -426,9 +478,10 @@ func _pick_new_wander_point() -> void:
 			_has_wander_target = true
 			return
 
-	# Fallback: still try to offset slightly from squad center
-	_wander_target = NavigationServer3D.map_get_closest_point(nav_map, squad_center + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
-	_has_wander_target = true
+	var fallback := NavigationServer3D.map_get_closest_point(nav_map, anchor + Vector3(randf_range(-3.0, 3.0), 0.0, randf_range(-3.0, 3.0)))
+	if fallback != Vector3.ZERO:
+		_wander_target = fallback
+		_has_wander_target = true
 	
 func _get_separation_vector() -> Vector3:
 	var push := Vector3.ZERO
@@ -874,6 +927,11 @@ func _find_best_cover(prefer_flank: bool, require_closer: bool = false) -> Cover
 		var cover := node as CoverNode
 		if not cover or not cover.is_available() or cover == _last_failed_cover:
 			continue
+		
+		if cover.global_position.distance_to(_home_pos) > max_chase_distance:
+			continue
+
+
 		var dist := global_position.distance_to(cover.global_position)
 		if dist > 30.0 or dist < 1.5:
 			continue
@@ -918,6 +976,9 @@ func _is_lone_survivor() -> bool:
 	return _get_alive_squad_count() <= 1
 
 func _move_along_nav(target_pos: Vector3, speed: float, delta: float) -> void:
+	if target_pos == Vector3.ZERO:
+		return
+	
 	if nav_agent.target_position.distance_squared_to(target_pos) > 0.01:
 		nav_agent.target_position = target_pos
 
@@ -1058,7 +1119,9 @@ func _on_damaged(_current: float, _maximum: float) -> void:
 func hear_sound(sound_pos: Vector3, is_gunshot: bool = true) -> void:
 	if health.current_health <= 0.0:
 		return
-
+	if _returning_home or sound_pos.distance_to(_home_pos) > max_chase_distance:
+		return
+		
 	var dist := global_position.distance_to(sound_pos)
 
 	# --- SOFT SOUND: Player Footsteps ---

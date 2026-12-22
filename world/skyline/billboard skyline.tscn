@@ -29,7 +29,7 @@ alpha_scissor_threshold = 0.5
 alpha_antialiasing_mode = 0
 shading_mode = 0
 disable_fog = true
-albedo_color = Color(0.88414216, 0.64927095, 0.18736438, 1)
+albedo_color = Color(0.92578125, 0.7661367, 0.4829908, 1)
 albedo_texture = ExtResource("2_178cp")
 texture_filter = 0
 
@@ -64,7 +64,7 @@ texture_filter = 0
 texture = ExtResource("1_gje46")
 
 [node name="Sprite3D2" type="Sprite3D" parent="." unique_id=556680675]
-transform = Transform3D(0.6179675, 0, 0.8073475, 0, 1.2616583, 0, -1.1313463, 0, 0.4409917, -2520.0854, 115.53722, -1428.4929)
+transform = Transform3D(0.73476887, 0, 0.7558756, 0, 1.2616583, 0, -1.0592182, 0, 0.5243431, -2520.0854, 143.76126, -1975.9347)
 material_override = SubResource("StandardMaterial3D_wgwwp")
 offset = Vector2(0, 150)
 pixel_size = 1.5
@@ -75,7 +75,7 @@ texture_filter = 0
 texture = ExtResource("2_8r6d8")
 
 [node name="Sprite3D6" type="Sprite3D" parent="." unique_id=1584318579]
-transform = Transform3D(0.6179675, 0, 0.8073475, 0, 1.2616583, 0, -1.1313463, 0, 0.4409917, -2210.9314, 115.53722, -1428.4929)
+transform = Transform3D(0.6179675, 0, 0.8073475, 0, 1.2616583, 0, -1.1313463, 0, 0.4409917, -2210.9314, 123.94972, -1794.3137)
 material_override = SubResource("StandardMaterial3D_xj61e")
 offset = Vector2(0, 150)
 pixel_size = 1.5
@@ -96,6 +96,15 @@ texture = ExtResource("3_tnvmt")
 
 [node name="Sprite3D4" type="Sprite3D" parent="." unique_id=1154487740]
 transform = Transform3D(0.98079544, 0, 0.19503976, 0, 1, 0, -0.19503976, 0, 0.98079544, -282.44052, -34.919754, -1611.2169)
+material_override = SubResource("StandardMaterial3D_178cp")
+offset = Vector2(0, 150)
+pixel_size = 1.2
+alpha_scissor_threshold = 0.295
+texture_filter = 0
+texture = ExtResource("3_tnvmt")
+
+[node name="Sprite3D7" type="Sprite3D" parent="." unique_id=879814545]
+transform = Transform3D(0.837376, 0, 0.54662746, 0, 1, 0, -0.54662746, 0, 0.837376, -1141.3431, -51.444992, -1611.2169)
 material_override = SubResource("StandardMaterial3D_178cp")
 offset = Vector2(0, 150)
 pixel_size = 1.2

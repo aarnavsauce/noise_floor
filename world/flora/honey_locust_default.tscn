@@ -1,7 +1,10 @@
 [gd_scene format=3 uid="uid://cl3mhug5pbgq2"]
 
-[ext_resource type="PackedScene" uid="uid://c45qn1be42bg" path="res://world/flora/honey_locust.glb" id="1_fivfh"]
+[ext_resource type="PackedScene" uid="uid://b1j0cav6lr2nl" path="res://world/flora/honey_locust.tscn" id="1_fivfh"]
+[ext_resource type="PackedScene" uid="uid://bpctee46td24i" path="res://world/flora/tree_cover_nodes.tscn" id="2_0jcu4"]
 
 [node name="Node3D" type="Node3D" unique_id=357533686]
 
-[node name="honey_locust" parent="." unique_id=1422906062 instance=ExtResource("1_fivfh")]
+[node name="honey_locust2" parent="." unique_id=1422906062 instance=ExtResource("1_fivfh")]
+
+[node name="Tree Cover Nodes" parent="." unique_id=527291051 instance=ExtResource("2_0jcu4")]

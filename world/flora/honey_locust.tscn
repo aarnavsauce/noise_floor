@@ -1,0 +1,8 @@
+[gd_scene format=3 uid="uid://b1j0cav6lr2nl"]
+
+[ext_resource type="PackedScene" uid="uid://c45qn1be42bg" path="res://world/flora/honey_locust.glb" id="1_4xops"]
+
+[node name="honey_locust" unique_id=1422906062 instance=ExtResource("1_4xops")]
+
+[node name="CollisionShape3D" parent="trunk" parent_id_path=PackedInt32Array(642267416) index="1" unique_id=466527298]
+transform = Transform3D(1, 0, 0, 0, 1.95, 0, 0, 0, 1, 0, 2.22, 0)

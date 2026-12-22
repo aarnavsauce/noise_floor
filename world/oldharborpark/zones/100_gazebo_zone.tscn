@@ -1,0 +1,49 @@
+[gd_scene format=3 uid="uid://dna0vn8acadvn"]
+
+[ext_resource type="PackedScene" uid="uid://c01ba224omw84" path="res://world/buildings/town_house.tscn" id="1_so41i"]
+[ext_resource type="PackedScene" uid="uid://bd3bt08c4gxq0" path="res://world/flora/honey_locust_street.tscn" id="2_jowgx"]
+[ext_resource type="PackedScene" uid="uid://cl3mhug5pbgq2" path="res://world/flora/honey_locust_default.tscn" id="3_0k3o3"]
+[ext_resource type="PackedScene" uid="uid://cwf68s2q6acus" path="res://world/buildings/100GazeboShade.tscn" id="4_ruk4m"]
+
+[node name="100GazeboZone" type="Node3D" unique_id=1320759383]
+
+[node name="Row100Gazebo" type="Node3D" parent="." unique_id=1759432362]
+
+[node name="Node3D" parent="Row100Gazebo" unique_id=2044157871 instance=ExtResource("1_so41i")]
+transform = Transform3D(0.3371408, 0, -0.94145423, 0, 1, 0, 0.94145423, 0, 0.3371408, 166.26932, 1.00002, 112.061775)
+
+[node name="Node3D2" parent="Row100Gazebo" unique_id=1017784340 instance=ExtResource("1_so41i")]
+transform = Transform3D(0.3371408, 0, -0.94145423, 0, 1, 0, 0.94145423, 0, 0.3371408, 164.05507, 2.002716e-05, 105.813705)
+
+[node name="Node3D3" parent="Row100Gazebo" unique_id=1261988606 instance=ExtResource("1_so41i")]
+transform = Transform3D(0.3371408, 0, -0.94145423, 0, 1, 0, 0.94145423, 0, 0.3371408, 161.83438, 1.00002, 99.63664)
+
+[node name="HL_Street_10" parent="." unique_id=1532665335 instance=ExtResource("2_jowgx")]
+transform = Transform3D(-0.46438187, 0, -0.44039708, 0, 0.64, 0, 0.44039708, 0, -0.46438187, 170.32907, 2.7824965, 97.530464)
+
+[node name="HL_Street_11" parent="." unique_id=223090599 instance=ExtResource("2_jowgx")]
+transform = Transform3D(-0.46438187, 0, -0.44039708, 0, 0.64, 0, 0.44039708, 0, -0.46438187, 172.76686, 2.7824965, 103.79121)
+
+[node name="HL_Default_1" parent="." unique_id=357533686 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(0.49, 0, 0, 0, 0.49, 0, 0, 0, 0.49, 198.98677, 1.9525056, 109.397804)
+
+[node name="HL_Default_2" parent="." unique_id=1255140443 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(0.36371493, 0, -0.45178694, 0, 0.58, 0, 0.45178694, 0, 0.36371493, 192.56203, 1.9525075, 102.90714)
+
+[node name="HL_Default_3" parent="." unique_id=524732641 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(0.39647686, 0, 0.4233274, 0, 0.5799999, 0, -0.4233274, 0, 0.39647686, 178.56076, 1.9525051, 105.72663)
+
+[node name="HL_Default_4" parent="." unique_id=1157940316 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(0.18943295, 0, -0.5481926, 0, 0.5799999, 0, 0.5481926, 0, 0.18943295, 181.19373, 1.9525056, 102.98858)
+
+[node name="HL_Default_5" parent="." unique_id=1162280780 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(0.5788988, 0, 0.03572288, 0, 0.5799999, 0, -0.03572288, 0, 0.5788988, 184.72809, 1.9525056, 103.94893)
+
+[node name="HL_Default_6" parent="." unique_id=2099026476 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(0.09347911, 0, -0.5724174, 0, 0.5799999, 0, 0.5724174, 0, 0.09347911, 184.52757, 1.9525065, 108.036995)
+
+[node name="HL_Default_7" parent="." unique_id=2083476746 instance=ExtResource("3_0k3o3")]
+transform = Transform3D(-0.10901493, 0, -0.5696628, 0, 0.5799999, 0, 0.5696628, 0, -0.10901493, 180.58542, 1.9525056, 109.47482)
+
+[node name="Node3D" parent="." unique_id=438233566 instance=ExtResource("4_ruk4m")]
+transform = Transform3D(-0.275424, 0, -0.96132284, 0, 1, 0, 0.96132284, 0, -0.275424, 206.01482, 4.2500105, 97.953224)
