@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://balprajye6q8d"]
+
+[ext_resource type="PackedScene" uid="uid://bj8xew6cfn02i" path="res://world/flora/red_oak.glb" id="1_bee8r"]
+
+[node name="Red_Oak_Node" type="Node3D" unique_id=570252070]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28593755, 0)
+
+[node name="red_oak" parent="." unique_id=764978225 instance=ExtResource("1_bee8r")]
+transform = Transform3D(1.195, 0, 0, 0, 1, 0, 0, 0, 1.195, -0.056884646, -1.8971257, -0.13983965)

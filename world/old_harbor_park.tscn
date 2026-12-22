@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" uid="uid://dtcd66hwpafbk" path="res://world/oldharborpark/zones/100_front_row.tscn" id="12_j3ovx"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="13_eidlm"]
 [ext_resource type="Script" uid="uid://crcdlaqlsdb8i" path="res://ai/enemy_spawner.gd" id="16_j3ovx"]
+[ext_resource type="PackedScene" uid="uid://balprajye6q8d" path="res://world/flora/red_oak.tscn" id="17_uhrtu"]
 [ext_resource type="Script" uid="uid://bg1lf6k5nurf7" path="res://ai/enemy_spawn_data.gd" id="17_w00qy"]
 [ext_resource type="Script" uid="uid://bigp0i50755cy" path="res://sounds/audio_path.gd" id="19_8boxl"]
 [ext_resource type="AudioStream" uid="uid://brkwxrtmmyrgc" path="res://sounds/the bay.mp3" id="19_pn13i"]
@@ -108,10 +109,10 @@ point_count = 4
 
 [sub_resource type="Curve3D" id="Curve3D_8muns"]
 _data = {
-"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 140.8478, 5.147005, 92.89445, 0, 0, 0, 0, 0, 0, 153.54416, 5.1976647, 127.745575, 0, 0, 0, 0, 0, 0, 107.99995, 5.1880584, 143.46153, 0, 0, 0, 0, 0, 0, 105.87691, 5.1969814, 159.10457, 0, 0, 0, 0, 0, 0, 92.046745, 5.2417316, 163.38777, 0, 0, 0, 0, 0, 0, 75.21103, 5.194211, 121.06312),
-"tilts": PackedFloat32Array(0, 0, 0, 0, 0, 0)
+"points": PackedVector3Array(0, 0, 0, 0, 0, 0, 140.8478, 5.147005, 92.89445, 0, 0, 0, 0, 0, 0, 153.54416, 5.1976647, 127.745575, 0, 0, 0, 0, 0, 0, 107.99995, 5.1880584, 143.46153, 0, 0, 0, 0, 0, 0, 92.046745, 5.2417316, 163.38777, 0, 0, 0, 0, 0, 0, 75.21103, 5.194211, 121.06312),
+"tilts": PackedFloat32Array(0, 0, 0, 0, 0)
 }
-point_count = 6
+point_count = 5
 
 [sub_resource type="Curve3D" id="Curve3D_5b5oj"]
 _data = {
@@ -620,22 +621,22 @@ transform = Transform3D(0.44837272, 0, -0.55694425, -0.55694425, -3.125364e-08, 
 transform = Transform3D(0.6706829, 0, -0.24780934, -0.24780934, -3.125364e-08, -0.6706829, -1.083209e-08, 0.715, -2.9316482e-08, -5.771698, 7.7519684, -2.161596)
 
 [node name="HL_Default_10" parent="NavigationRegion3D/BaySideEast" unique_id=1065947503 instance=ExtResource("8_8muns")]
-transform = Transform3D(0.69112426, 0, 0.1832273, 0.1832273, -3.125364e-08, -0.69112426, 8.00912e-09, 0.715, -3.021e-08, -23.813354, 12.193535, -2.1615958)
+transform = Transform3D(0.69112426, 0, 0.1832273, 0.1832273, -3.125364e-08, -0.69112426, 8.00912e-09, 0.715, -3.021e-08, -23.813354, 12.193535, -1.4089665)
 
 [node name="HL_Default_20" parent="NavigationRegion3D/BaySideEast" unique_id=290151246 instance=ExtResource("8_8muns")]
 transform = Transform3D(0.69112426, 0, 0.1832273, 0.1832273, -3.125364e-08, -0.69112426, 8.00912e-09, 0.715, -3.021e-08, -48.277252, 28.588364, -2.1615953)
 
 [node name="HL_Default_11" parent="NavigationRegion3D/BaySideEast" unique_id=1356897338 instance=ExtResource("8_8muns")]
-transform = Transform3D(0.69112426, 0, 0.1832273, 0.1832273, -3.125364e-08, -0.69112426, 8.00912e-09, 0.715, -3.021e-08, -25.655792, 22.666676, -3.7720237)
+transform = Transform3D(0.69112426, 0, 0.1832273, 0.1832273, -3.125364e-08, -0.69112426, 8.00912e-09, 0.715, -3.021e-08, -25.655792, 22.666676, -2.877417)
 
 [node name="HL_Default_12" parent="NavigationRegion3D/BaySideEast" unique_id=1047456643 instance=ExtResource("8_8muns")]
-transform = Transform3D(0.68434584, 0, -0.65891635, -0.65891635, -3.125364e-08, -0.68434584, -2.8802148e-08, 0.715, -2.9913707e-08, -14.656448, 15.03957, -3.143368)
+transform = Transform3D(0.68434584, 0, -0.65891635, -0.65891635, -3.125364e-08, -0.68434584, -2.8802148e-08, 0.715, -2.9913707e-08, -14.656448, 15.03957, -2.3030357)
 
 [node name="HL_Default_13" parent="NavigationRegion3D/BaySideEast" unique_id=1814617370 instance=ExtResource("8_8muns")]
 transform = Transform3D(0.68434584, 0, -0.65891635, -0.65891635, -3.125364e-08, -0.68434584, -2.8802148e-08, 0.715, -2.9913707e-08, -62.567513, 46.589832, -3.143366)
 
 [node name="HL_Default_15" parent="NavigationRegion3D/BaySideEast" unique_id=1782123286 instance=ExtResource("8_8muns")]
-transform = Transform3D(0.62116724, 0, -0.7187846, -0.7187846, -3.125364e-08, -0.62116724, -3.141907e-08, 0.715, -2.7152083e-08, -37.356895, 30.163345, -3.143365)
+transform = Transform3D(0.62116724, 0, -0.7187846, -0.7187846, -3.125364e-08, -0.62116724, -3.141907e-08, 0.715, -2.7152083e-08, -37.356895, 30.163345, -2.53739)
 
 [node name="100GazeboZone" type="Node3D" parent="NavigationRegion3D" unique_id=699081404]
 
@@ -657,7 +658,7 @@ transform = Transform3D(-0.46438187, 0, -0.44039708, 0, 0.64, 0, 0.44039708, 0, 
 transform = Transform3D(-0.46438187, 0, -0.44039708, 0, 0.64, 0, 0.44039708, 0, -0.46438187, 172.76686, 3.6294503, 103.79121)
 
 [node name="HL_Default_1" parent="NavigationRegion3D/100GazeboZone" unique_id=357533686 instance=ExtResource("8_8muns")]
-transform = Transform3D(0.49, 0, 0, 0, 0.49, 0, 0, 0, 0.49, 198.98677, 2.7994595, 109.397804)
+transform = Transform3D(0.49, 0, 0, 0, 0.49, 0, 0, 0, 0.49, 198.81987, 2.7994595, 108.90715)
 
 [node name="HL_Default_2" parent="NavigationRegion3D/100GazeboZone" unique_id=919391876 instance=ExtResource("8_8muns")]
 transform = Transform3D(0.36371493, 0, -0.45178694, 0, 0.58, 0, 0.45178694, 0, 0.36371493, 192.56203, 2.7994614, 102.90714)
@@ -684,7 +685,7 @@ transform = Transform3D(-0.16250016, 0, -0.56718045, 0, 0.485, 0, 0.56718045, 0,
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 186.12248, 4.0353785, 88.10286)
 material_override = SubResource("StandardMaterial3D_ydf3k")
 use_collision = true
-polygon = PackedVector2Array(10.064301, -23.251572, 6.7438965, -19.05365, 0, 1, 3.6682892, 4.91436, 6.627472, 7.222, 8.19751, 6.1763153, 17.979858, 0.54348755, 20.231232, -0.42005157, 20.651825, -1.3269958, 23.525757, -2.6133804, 24.398941, -2.1708832, 26.711212, -3.1227036, 29.481155, -8.957603, 27.14978, -15.824486, 25.345886, -16.693253, 24.346375, -16.339005, 21.516968, -17.562965, 20.785904, -18.752396, 19.505157, -19.39367)
+polygon = PackedVector2Array(10.064301, -23.251572, 6.7438965, -19.05365, 5.3580475, -15.248047, 5.305649, -14.003784, 6.320648, -13.631821, 15.123337, -12.005226, 14.72377, -10.3476715, 5.7274475, -11.690292, 4.56427, -11.369232, 3.802475, -10.389687, 0, 1, 3.6682892, 4.91436, 6.627472, 7.222, 8.19751, 6.1763153, 17.979858, 0.54348755, 20.231232, -0.42005157, 20.651825, -1.3269958, 23.525757, -2.6133804, 24.398941, -2.1708832, 26.711212, -3.1227036, 29.481155, -8.957603, 27.14978, -15.824486, 25.345886, -16.693253, 24.346375, -16.339005, 21.516968, -17.562965, 20.785904, -18.752396, 19.505157, -19.39367)
 depth = 0.15
 
 [node name="GazeboGrass2" type="CSGPolygon3D" parent="NavigationRegion3D/100GazeboZone" unique_id=553602002]
@@ -692,6 +693,13 @@ transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 170.
 material_override = SubResource("StandardMaterial3D_ydf3k")
 use_collision = true
 polygon = PackedVector2Array(3.6494446, -22.761292, -2.8528748, -3.6205063, 3.422409, -1.0327835, 7.994217, 1.4646378, 10.498062, 1.685524, 12.766098, 0.97097015, 17.507813, -12.690475, 19.733795, -19.024742, 19.80426, -23.637215, 6.177292, -28.688332)
+depth = 0.15
+
+[node name="GazeboGrass3" type="CSGPolygon3D" parent="NavigationRegion3D/100GazeboZone" unique_id=86107222]
+transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 159.39563, 4.0934205, 111.2264)
+material_override = SubResource("StandardMaterial3D_ydf3k")
+use_collision = true
+polygon = PackedVector2Array(0.6531677, -13.452797, -9.299438, 13.171448, -5.1707916, 15.15802, 2.3690948, -7.0809402, 13.057175, -3.5557632, 15.2460785, -8.596039, 6.490448, -12.484879, 2.2988892, -15.358215)
 depth = 0.15
 
 [node name="100FrontRow" parent="NavigationRegion3D" unique_id=942037106 instance=ExtResource("12_j3ovx")]
@@ -708,18 +716,30 @@ respawn_when_cleared = true
 
 [node name="100Backside" type="Node3D" parent="NavigationRegion3D" unique_id=550825954]
 
+[node name="Red_Oak_Node" parent="NavigationRegion3D/100Backside" unique_id=570252070 instance=ExtResource("17_uhrtu")]
+transform = Transform3D(1, 0, 0, 0, 0.865, 0, 0, 0, 1, 121.968506, 3.996789, 172.03648)
+
+[node name="Red_Oak_Node2" parent="NavigationRegion3D/100Backside" unique_id=544944371 instance=ExtResource("17_uhrtu")]
+transform = Transform3D(0.88184834, 0, -0.47153312, 0, 1, 0, 0.47153312, 0, 0.88184834, 129.68498, 4.025263, 163.37784)
+
+[node name="Red_Oak_Node5" parent="NavigationRegion3D/100Backside" unique_id=1931600286 instance=ExtResource("17_uhrtu")]
+transform = Transform3D(0.99927676, 0, 0.038026247, 0, 1.14, 0, -0.038026247, 0, 0.99927676, 113.792854, 3.9323277, 165.39285)
+
+[node name="Red_Oak_Node3" parent="NavigationRegion3D/100Backside" unique_id=1013169671 instance=ExtResource("17_uhrtu")]
+transform = Transform3D(0.93557656, 0, 0.3531239, 0, 0.885, 0, -0.3531239, 0, 0.93557656, 112.89448, 3.9203377, 173.97452)
+
 [node name="100BackGrass" type="CSGPolygon3D" parent="NavigationRegion3D/100Backside" unique_id=2087541549]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 134.29727, 4.05, 145.80829)
 material_override = SubResource("StandardMaterial3D_ydf3k")
 use_collision = true
-polygon = PackedVector2Array(-0.2694397, -28.14833, -15.441887, -32.725372, -31.334717, -37.87256, -30.375053, -28.72493, -22.283478, -20.637405, -18.030518, -13.3667755, -16.993011, -4.9562683, -11.089615, -3.165985, 7.192566, 3.6610718, 15.445236, 6.986145, 20.331146, 8.862183, 21.96579, 8.002106, 22.292023, 5.8222656, 22.231216, 1.8688507, 21.571304, -3.0736694, 21.561905, -7.4200897, 22.469513, -10.5923, 23.842636, -14.809067, 23.511978, -18.985245, 19.80426, -23.637215, 9.160416, -24.831635)
+polygon = PackedVector2Array(-0.2694397, -28.14833, -15.441887, -32.725372, -31.334717, -37.87256, -33.860046, -26.017227, -27.234985, -16.850555, -20.326744, -7.4066467, -16.993011, -4.9562683, -11.089615, -3.165985, 7.192566, 3.6610718, 15.445236, 6.986145, 20.331146, 8.862183, 21.96579, 8.002106, 22.292023, 5.8222656, 22.231216, 1.8688507, 21.571304, -3.0736694, 21.561905, -7.4200897, 22.469513, -10.5923, 23.842636, -14.809067, 23.511978, -18.985245, 19.80426, -23.637215, 9.160416, -24.831635)
 depth = 0.15
 
 [node name="100BackGrass2" type="CSGPolygon3D" parent="NavigationRegion3D/100Backside" unique_id=346265074]
 transform = Transform3D(1, 0, 0, 0, -4.371139e-08, 1, 0, -1, -4.371139e-08, 141.68895, 4.05, 182.06952)
 material_override = SubResource("StandardMaterial3D_ydf3k")
 use_collision = true
-polygon = PackedVector2Array(12.785019, -33.801086, -15.863075, -34.283676, -69.35675, -34.300446, -84.80799, -33.333466, -79.1333, -27.097061, -72.83745, -19.204437, -68.79073, -16.322388, -44.698463, -9.264145, -23.084503, -2.7645874, -12.11171, 0.43437195, -3.7045746, 3.3905334, 6.1955414, 4.789337, 14.287979, 5.736435, 19.23198, 8.27803, 25.250992, 9.811401, 30.156845, 7.2319183, 36.573715, 4.2664948, 44.49025, 0.3508911, 45.783524, -23.211014, 45.560516, -35.043396, 37.22043, -34.02556, 29.162155, -33.79207)
+polygon = PackedVector2Array(12.785019, -33.801086, -15.863075, -34.283676, -69.35675, -34.300446, -84.80799, -33.333466, -79.1333, -27.097061, -72.83745, -19.204437, -68.79073, -16.322388, -44.698463, -9.264145, -23.084503, -2.7645874, -12.11171, 0.43437195, -3.7045746, 3.3905334, 6.1955414, 4.789337, 14.287979, 5.736435, 19.23198, 8.27803, 24.240936, 5.4760284, 28.744537, 3.466156, 33.414368, 5.701996, 44.49025, 0.3508911, 45.783524, -23.211014, 45.560516, -35.043396, 37.22043, -34.02556, 29.162155, -33.79207)
 depth = 0.15
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1247044958]
