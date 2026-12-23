@@ -8,6 +8,7 @@
 [resource]
 script = ExtResource("1_u3x0x")
 weapon_name = "AK-47"
+ammo_item_id = "ammo_rifle"
 sfx_fire = ExtResource("2_74ttw")
 sfx_reload = ExtResource("3_74ttw")
 hip_position = Vector3(0.18, -0.17, -0.51)

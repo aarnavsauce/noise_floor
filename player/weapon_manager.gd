@@ -12,12 +12,11 @@ signal weapon_switched(weapon_name: String)
 @export var wall_ray: RayCast3D # Child of Camera3D, pointing along -Z (mask = 1)
 @export var muzzle_point: Marker3D
 @export var viewmodel: Node3D # Assign LeanPivot/WeaponViewmodel in Inspector
+@export var inventory: InventoryComponent # Optional: auto-found on parent Player if left empty
 
 @onready var weapon_audio: AudioStreamPlayer = $WeaponAudio
 
 var _viewmodel_default_pos: Vector3 = Vector3.ZERO
-
-var _reserve_per_weapon: Dictionary = {} # weapon_data -> int
 var reserve_ammo: int = 0
 
 var current_ammo: int
@@ -40,8 +39,19 @@ var _muzzle_quad: MeshInstance3D = null
 var _muzzle_flash_timer: float = 0.0
 
 func _ready() -> void:
+	if loadout.size() > 0:
+		call_deferred("equip_weapon", 0)
+	
 	if camera:
 		_default_fov = camera.fov
+
+	if not inventory:
+		var player := get_parent()
+		if player:
+			inventory = player.get_node_or_null("Inventory") as InventoryComponent
+
+	if inventory:
+		inventory.inventory_changed.connect(_on_inventory_changed)
 
 	# If loadout is empty, wrap your single weapon_data so existing scenes still work
 	if loadout.is_empty() and weapon_data:
@@ -50,10 +60,24 @@ func _ready() -> void:
 	if loadout.size() > 0:
 		equip_weapon(0)
 
-func _process(delta: float) -> void:
+func _on_inventory_changed() -> void:
 	if not weapon_data:
 		return
-		
+	reserve_ammo = _get_inventory_ammo(weapon_data)
+	ammo_changed.emit(current_ammo, reserve_ammo, _is_reloading)
+
+func _get_inventory_ammo(w: WeaponData) -> int:
+	if not inventory or not w:
+		return 0
+	return inventory.get_total_qty(w.ammo_item_id)
+
+func _process(delta: float) -> void:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
+	
+	if not weapon_data:
+		return
+
 	# Weapon switching
 	if Input.is_action_just_pressed("weapon_1"):
 		equip_weapon(0)
@@ -113,11 +137,9 @@ func equip_weapon(index: int) -> void:
 	if _weapon_instance and index == current_index:
 		return
 
-
-	# Save current mag & reserve count ONLY if a weapon is actually active
+	# Save current mag count ONLY if a weapon is actually active
 	if weapon_data and _weapon_instance:
 		_ammo_per_weapon[weapon_data] = current_ammo
-		_reserve_per_weapon[weapon_data] = reserve_ammo
 
 	_is_reloading = false
 	current_index = index
@@ -137,14 +159,8 @@ func equip_weapon(index: int) -> void:
 		muzzle_point = _weapon_instance.find_child("MuzzlePoint", true, false) as Marker3D
 	elif not muzzle_point and viewmodel:
 		muzzle_point = viewmodel.find_child("MuzzlePoint", true, false) as Marker3D
-		
-	# Restore or initialize reserve ammo for the newly equipped weapon
-	if _reserve_per_weapon.has(weapon_data):
-		reserve_ammo = _reserve_per_weapon[weapon_data]
-	else:
-		reserve_ammo = weapon_data.starting_reserve
-		_reserve_per_weapon[weapon_data] = reserve_ammo
-		
+
+	reserve_ammo = _get_inventory_ammo(weapon_data)
 
 	if muzzle_point:
 		_muzzle_light = muzzle_point.find_child("MuzzleLight", true, false) as OmniLight3D
@@ -156,20 +172,6 @@ func equip_weapon(index: int) -> void:
 	ammo_changed.emit(current_ammo, reserve_ammo, false)
 	fire_mode_changed.emit(is_auto_mode)
 	weapon_switched.emit(weapon_data.weapon_name)
-	
-func add_reserve_ammo(amount: int, target_weapon: WeaponData = null) -> bool:
-	var w := target_weapon if target_weapon else weapon_data
-	if not w:
-		return false
-	var current: int = _reserve_per_weapon.get(w, w.starting_reserve)
-	if current >= w.max_reserve:
-		return false
-	var new_val := mini(current + amount, w.max_reserve)
-	_reserve_per_weapon[w] = new_val
-	if w == weapon_data:
-		reserve_ammo = new_val
-		ammo_changed.emit(current_ammo, reserve_ammo, _is_reloading)
-	return true
 
 func _update_wall_ray() -> void:
 	if not wall_ray or not wall_ray.is_colliding():
@@ -184,15 +186,15 @@ func _update_wall_ray() -> void:
 		wall_push_t = 0.0
 
 func _shoot() -> void:
-	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
-		return
+
 	var player := get_parent()
 	if player and player.get("_is_healing"):
 		return
-	
+
 	_fire_timer = weapon_data.fire_interval
 	current_ammo -= 1
-	_ammo_per_weapon[current_index] = current_ammo
+	_ammo_per_weapon[weapon_data] = current_ammo
+	reserve_ammo = _get_inventory_ammo(weapon_data)
 	ammo_changed.emit(current_ammo, reserve_ammo, false)
 	_trigger_muzzle_flash()
 
@@ -220,7 +222,7 @@ func _shoot() -> void:
 	aim_dir = aim_dir.rotated(camera.global_transform.basis.y, randf_range(-spread_rad, spread_rad))
 
 	_play_sfx(weapon_data.sfx_fire, 0.05)
-	
+
 	if player and player.has_method("emit_noise"):
 		player.emit_noise(40.0, true)
 
@@ -287,6 +289,7 @@ func _update_viewmodel(delta: float) -> void:
 
 func _start_reload() -> void:
 	var player := get_parent()
+	reserve_ammo = _get_inventory_ammo(weapon_data)
 	if _is_reloading or current_ammo >= weapon_data.magazine_size or reserve_ammo <= 0 or (player and player.get("_is_healing")):
 		return
 
@@ -300,12 +303,14 @@ func _start_reload() -> void:
 	if not _is_reloading or current_index != reloading_index:
 		return
 
+	var available := _get_inventory_ammo(weapon_data)
 	var needed := weapon_data.magazine_size - current_ammo
-	var taken := mini(needed, reserve_ammo)
-	current_ammo += taken
-	reserve_ammo -= taken
+	var taken := mini(needed, available)
+	if taken > 0 and inventory and inventory.consume_item_id(weapon_data.ammo_item_id, taken):
+		current_ammo += taken
+
+	reserve_ammo = _get_inventory_ammo(weapon_data)
 	_ammo_per_weapon[weapon_data] = current_ammo
-	_reserve_per_weapon[weapon_data] = reserve_ammo
 	_is_reloading = false
 	ammo_changed.emit(current_ammo, reserve_ammo, false)
 
@@ -315,7 +320,7 @@ func _play_sfx(stream: AudioStream, pitch_jitter: float = 0.05) -> void:
 	weapon_audio.stream = stream
 	weapon_audio.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
 	weapon_audio.play()
-	
+
 func reset_on_respawn() -> void:
 	_recoil_offset = Vector3.ZERO
 	_recoil_rot_x = 0.0
@@ -324,3 +329,4 @@ func reset_on_respawn() -> void:
 	if viewmodel:
 		viewmodel.position = _viewmodel_default_pos
 		viewmodel.rotation = Vector3.ZERO
+		

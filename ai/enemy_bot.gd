@@ -55,7 +55,7 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 @export var pickup_scene: PackedScene
 @export var loot_table: Array[ItemData] = []
 @export var drop_chance: float = 0.65
-var chosen: ItemData = loot_table.pick_random()
+
 
 var _alert_sfx_cooldown: float = 0.0
 
@@ -1386,7 +1386,7 @@ func _drop_loot() -> void:
 	drop.item = chosen
 	drop.quantity = randi_range(4, 12) if chosen.type == ItemData.Type.AMMO else 1
 	get_tree().current_scene.add_child(drop)
-	drop.global_position = global_position + Vector3.UP * 0.4
+	drop.global_position = global_position + Vector3.UP * 0.12
 
 func _on_died() -> void:
 	if current_cover:

@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_aef80")
-id = "ammor"
+id = "ammo_rifle"
 display_name = "7.62x39mm"
 type = 1
 max_stack = 90

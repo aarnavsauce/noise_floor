@@ -70,9 +70,13 @@ func use_slot(index: int, player: Node) -> void:
 	var item: ItemData = entry["item"]
 
 	if item.type == ItemData.Type.CONSUMABLE:
-		if item.heal_amount > 0.0 and player.has_node("HealthComponent"):
-			player.get_node("HealthComponent").heal(item.heal_amount)
-		# Hook cigarettes / stamina here later if you add a stamina bar
+		if item.heal_amount > 0.0:
+			if player and player.has_method("start_medkit_heal"):
+				var started: bool = player.start_medkit_heal(item.heal_amount, true)
+				print("START MEDKIT HEAL returned: ", started)
+				return # player.gd consumes the medkit when _heal_timer finishes
+			elif player and player.has_node("HealthComponent"):
+				player.get_node("HealthComponent").heal(item.heal_amount)
 		entry["qty"] -= 1
 		if entry["qty"] <= 0:
 			slots[index] = null

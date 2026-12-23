@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://dmtkve7nnh5vk"]
+
+[ext_resource type="Script" uid="uid://bcd6mjkq0jgfh" path="res://items/world_pickup.gd" id="1_6hupu"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_ekps2"]
+radius = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_ekps2"]
+size = Vector3(0.3, 0.2, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_atdpi"]
+albedo_color = Color(1, 0.22640467, 0.7166995, 1)
+
+[node name="WorldPickup" type="Area3D" unique_id=221958119]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_6hupu")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=734801199]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("SphereShape3D_ekps2")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="CollisionShape3D" unique_id=1104797575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+mesh = SubResource("BoxMesh_ekps2")
+surface_material_override/0 = SubResource("StandardMaterial3D_atdpi")

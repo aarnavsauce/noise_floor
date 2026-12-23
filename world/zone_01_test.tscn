@@ -10,9 +10,10 @@
 [ext_resource type="Texture2D" uid="uid://b6nx6765ctcfo" path="res://world/skybox/dawn.png" id="5_cboyj"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="6_hs6j3"]
 [ext_resource type="PackedScene" uid="uid://cpcsrp51xjif8" path="res://items/pickup_item.tscn" id="10_bkxs7"]
-[ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="11_c1vn4"]
 [ext_resource type="AudioStream" uid="uid://b7i4cktd5f75v" path="res://audio/enemy/reload_callout.wav" id="12_cboyj"]
+[ext_resource type="Resource" uid="uid://bvbrkoi4smjei" path="res://items/resources/medkit.tres" id="12_ih3jt"]
 [ext_resource type="AudioStream" uid="uid://kfe8yi6aq814" path="res://audio/weapons/rifle_reload.wav" id="13_1u2tf"]
+[ext_resource type="Resource" uid="uid://c4ikmbfkaey6w" path="res://items/resources/ammo_rifle.tres" id="14_ldljc"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_vo2xn"]
 vertices = PackedVector3Array(-2.25, 0.75, -4, -1, 0.75, -5.75, -1, 0.75, -6, -4.5, 0.75, -4, -1.25, 0.75, -99.75, -99.75, 0.75, -99.75, -99.75, 0.75, -3.5, -4.75, 0.75, -3.5, 4.75, 0.75, -6.5, 5, 0.75, -6, 5.75, 0.75, -6, 6, 0.75, -6.5, 12, 0.75, -99.75, -0.75, 0.75, -6.5, 11.5, 0.75, -6.5, 11.75, 0.75, -6, 11.75, 0.75, -5.75, 13.75, 0.75, -4, 16, 0.75, -4, 99.75, 0.75, -3.5, 99.75, 0.75, -99.75, 16.25, 0.75, -3.5, 5.75, 0.75, -5.5, 4.75, 0.75, -5.25, 5.75, 0.75, -2.25, -2, 0.75, -2.75, -0.5, 0.75, -2, -0.25, 0.75, -2.5, -1.75, 0.75, -3.75, 1.25, 0.75, -2.5, -0.75, 0.75, -5.25, 5, 0.75, -2, 1.5, 0.75, -1.5, 5, 0.75, -1.5, 11.25, 0.75, -2.5, 11.5, 0.75, -2, 13.5, 0.75, -2.75, 13.25, 0.75, -3.75, 11.5, 0.75, -5.25, 6.25, 0.75, -2, 9.5, 0.75, -2.25, 9.5, 0.75, -0.75, 8.75, 0.75, 2.75, 10.5, 0.75, 2.5, 6.25, 0.75, 2, 10.5, 0.75, -0.5, -5.5, 0.75, 1.5, -4.75, 0.75, -3.25, -99.75, 0.75, 3, -5.75, 0.75, 3, 15.75, 0.75, -2.75, 16, 0.75, 1.5, 16.75, 0.75, 1.75, 99.75, 0.75, 3, 16.75, 0.75, 3, -0.5, 0.75, -0.75, -4.5, 0.75, 3.25, -2.25, 0.75, 3.25, -2, 0.75, 2.5, -4.5, 0.75, 1.75, -4.5, 0.75, -2.75, 0.5, 0.75, 2.5, 0.5, 0.75, -0.5, 13.25, 0.75, 2.5, 13.5, 0.75, 3.25, 15.5, 0.75, 3.25, 15.5, 0.75, 1.75, 11.5, 0.75, -0.75, 0, 3.75, -2, 0, 3.75, -1, 1, 3.75, -1, 1, 3.75, -2, 10, 3.75, -2, 10, 3.75, -1, 11, 3.75, -1, 11, 3.75, -2, 0.25, 0.75, -1.75, 0.25, 0.75, -1.25, 0.75, 0.75, -1.25, 0.75, 0.75, -1.75, 10.25, 0.75, -1.75, 10.25, 0.75, -1.25, 10.75, 0.75, -1.25, 10.75, 0.75, -1.75, -1, 0.75, 3.75, -1, 0.75, 5, -0.25, 0.75, 5.25, 3, 0.75, 5.5, 2.5, 0.75, 3.5, -0.25, 0.75, 8, -1, 0.75, 8.25, -1, 0.75, 10, 2.25, 0.75, 10, 7.75, 0.75, 5.5, 9.25, 0.75, 3.75, 8.75, 0.75, 3.5, 6, 0.75, 2.5, 4.5, 0.75, 5.5, 4.75, 0.75, 6, 1.25, 0.75, -0.5, 2.25, 0.75, 2.5, 5, 0.75, 2.25, 3, 0.75, 7.5, -6, 0.75, 9.25, -5.75, 0.75, 4, -99.75, 0.75, 10.5, -6, 0.75, 10.5, 16.25, 0.75, 4.5, 16.25, 0.75, 9, 16.75, 0.75, 9.25, 99.75, 0.75, 10.5, 16.75, 0.75, 4.25, 16.75, 0.75, 10.5, -1.5, 0.75, 5.25, -2, 0.75, 3.75, -4.75, 0.75, 4.5, -5.5, 0.75, 4.5, -5, 0.75, 9, -1.5, 0.75, 8, -2, 0.75, 10, -2.25, 0.75, 10.5, -4.75, 0.75, 10.5, 12.25, 0.75, 3.75, 12.25, 0.75, 5, 12.75, 0.75, 5.25, 13.25, 0.75, 3.75, 15.75, 0.75, 15, 16, 0.75, 12.25, 15.5, 0.75, 12, 12.75, 0.75, 8, 12.25, 0.75, 8.25, 12.25, 0.75, 10, 13.5, 0.75, 10.25, 15.5, 0.75, 9.25, 15.5, 0.75, 4.25, 11.5, 0.75, 13.75, 11.5, 0.75, 15, 13.25, 0.75, 15.25, 13.25, 0.75, 11.25, 10.5, 0.75, 11.25, 10.5, 0.75, 13.5, 11.5, 0.75, 5.25, 11.5, 0.75, 8, 9, 0.75, 10, 8.25, 0.75, 5.75, 8, 0.75, 7.5, 2.5, 0.75, 10.75, 5, 0.75, 11.25, 5.25, 0.75, 10.75, 6, 0.75, 10.75, 6.25, 0.75, 11.25, 8.75, 0.75, 10.75, 3.25, 3.75, 6, 3.25, 3.75, 7, 4.25, 3.75, 7, 4.25, 3.75, 6, 6.75, 3.75, 6, 6.75, 3.75, 7, 7.75, 3.75, 7, 7.75, 3.75, 6, 3.5, 0.75, 6.25, 3.5, 0.75, 6.75, 4, 0.75, 6.75, 4, 0.75, 6.25, -4.75, 0.75, 15.25, -5.25, 0.75, 12.25, -6, 0.75, 12, -99.75, 0.75, 15.75, -4.75, 0.75, 15.75, -0.75, 0.75, 17.5, 1, 0.75, 17.5, 1, 0.75, 15.5, -0.5, 0.75, 15.25, -2, 0.75, 16.25, -4.75, 0.75, 12, -2, 0.75, 15, -0.5, 0.75, 13.75, -2, 0.75, 11.25, 0.5, 0.75, 13.5, 0.5, 0.75, 11.25, 16.75, 0.75, 12, 16.25, 0.75, 15.75, 99.75, 0.75, 15.75, 5, 0.75, 18.25, 5.75, 0.75, 18.25, 5.75, 0.75, 17.75, 4.75, 0.75, 17.5, 5.75, 0.75, 15.5, 1.5, 0.75, 13.75, 2.25, 0.75, 11.25, 5, 0.75, 15.25, 1.5, 0.75, 15.25, 11.25, 0.75, 15.5, 11.75, 0.75, 17.75, 13.5, 0.75, 16.25, 9.5, 0.75, 13.75, 9, 0.75, 11.25, 6.25, 0.75, 15.25, 9.5, 0.75, 15.25, 0, 3.75, 14, 0, 3.75, 15, 1, 3.75, 15, 1, 3.75, 14, 10, 3.75, 14, 10, 3.75, 15, 11, 3.75, 15, 11, 3.75, 14, 0.25, 0.75, 14.25, 0.25, 0.75, 14.75, 0.75, 0.75, 14.75, 0.75, 0.75, 14.25, 10.25, 0.75, 14.25, 10.25, 0.75, 14.75, 10.75, 0.75, 14.75, 10.75, 0.75, 14.25, -1, 0.75, 18.5, -4.5, 0.75, 16.25, -0.5, 0.75, 99.75, -0.5, 0.75, 18.75, -99.75, 0.75, 99.75, 11.75, 0.75, 18.5, 16, 0.75, 16.25, 11.25, 0.75, 99.75, 11.25, 0.75, 18.75, 99.75, 0.75, 99.75, 6, 0.75, 18.75, 4.75, 0.75, 18.75)
@@ -170,191 +171,36 @@ script = ExtResource("5_bcf4f")
 
 [node name="EnemyBot" parent="SquadAlpha" unique_id=460729896 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -1.3751135, 1.6975887, -10.633581)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-max_squad_wander_radius = null
-max_chase_distance = null
-return_home_distance = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-loot_table = null
-drop_chance = null
-separation_radius = null
-separation_strength = null
 
 [node name="EnemyBot3" parent="SquadAlpha" unique_id=1162097692 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 0.99387074, 1.6975887, -10.633581)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-max_squad_wander_radius = null
-max_chase_distance = null
-return_home_distance = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-loot_table = null
-drop_chance = null
-separation_radius = null
-separation_strength = null
 
 [node name="EnemyBot5" parent="SquadAlpha" unique_id=1632587816 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -2.5721574, 1.6975887, -6.147468)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-max_squad_wander_radius = null
-max_chase_distance = null
-return_home_distance = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-loot_table = null
-drop_chance = null
-separation_radius = null
-separation_strength = null
 
 [node name="EnemyBot6" parent="SquadAlpha" unique_id=1384964075 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 1.3222399, 1.6975887, -3.581266)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-max_squad_wander_radius = null
-max_chase_distance = null
-return_home_distance = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-loot_table = null
-drop_chance = null
-separation_radius = null
-separation_strength = null
 
 [node name="EnemyBot2" parent="SquadAlpha" unique_id=916788801 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1564043, 1.6975887, 1.6316671)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-max_squad_wander_radius = null
-max_chase_distance = null
-return_home_distance = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-loot_table = null
-drop_chance = null
-separation_radius = null
-separation_strength = null
 
 [node name="EnemyBot4" parent="SquadAlpha" unique_id=1115478494 instance=ExtResource("6_hs6j3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.128238, 1.6975887, -1.6891537)
-walk_speed = null
-sprint_speed = null
-sight_range = null
-fov_deg = null
-reaction_delay = null
-spread_deg = null
-bullet_speed = null
-bullet_damage = null
-desperation_hp_ratio = null
-mag_size = null
-reload_time = null
-jump_velocity = null
-max_squad_wander_radius = null
-max_chase_distance = null
-return_home_distance = null
-detection_speed_close = null
-detection_speed_far = null
-suspicion_decay_rate = null
-first_shot_spread_mult = null
-preferred_min_range = null
-preferred_max_range = null
-rush_range = null
-loot_table = null
-drop_chance = null
-separation_radius = null
-separation_strength = null
 
 [node name="PickupItem3" parent="." unique_id=270534888 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0260448, 1.6975884, -5.1734514)
+item_data = ExtResource("12_ih3jt")
 pickup_type = 1
-amount = 1
 sfx_pickup = ExtResource("12_cboyj")
 
 [node name="PickupItem4" parent="." unique_id=665243976 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.761921, 1.6975884, 0.4721799)
+item_data = ExtResource("12_ih3jt")
 pickup_type = 1
-amount = 1
 sfx_pickup = ExtResource("12_cboyj")
 
 [node name="PickupItem5" parent="." unique_id=813908601 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.86554, 1.6975884, -14.051971)
-target_weapon = ExtResource("11_c1vn4")
+item_data = ExtResource("14_ldljc")
+amount = 30
 sfx_pickup = ExtResource("12_cboyj")

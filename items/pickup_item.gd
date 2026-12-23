@@ -6,13 +6,12 @@ enum Type { AMMO, MEDKIT }
 
 var _consumed: bool = false
 
+@export var item_data: ItemData = null
+@export var amount: int = 1
 @export var pickup_type: Type = Type.AMMO:
 	set(value):
 		pickup_type = value
 		_update_visual()
-
-@export var amount: int = 30 # Rounds for AMMO, count for MEDKIT
-@export var target_weapon: WeaponData = null
 @export var sfx_pickup: AudioStream
 
 func _ready() -> void:
@@ -38,24 +37,25 @@ func _on_body_entered(body: Node3D) -> void:
 	if _consumed or not body.is_in_group("player"):
 		return
 
-	var consumed := false
-	match pickup_type:
-		Type.AMMO:
-			var wm := body.get("weapon_manager") as WeaponManager
-			if wm:
-				consumed = wm.add_reserve_ammo(amount, target_weapon)
-		Type.MEDKIT:
-			if body.has_method("add_medkit"):
-				consumed = body.add_medkit(amount)
+	var inv := body.get_node_or_null("Inventory") as InventoryComponent
+	if not inv or not item_data:
+		return
 
-	if consumed:
-		_consumed = true
-		set_deferred("monitoring", false)
-		if sfx_pickup:
-			var p := AudioStreamPlayer3D.new()
-			get_tree().current_scene.add_child(p)
-			p.global_position = global_position
-			p.stream = sfx_pickup
-			p.finished.connect(p.queue_free)
-			p.play()
-		queue_free()
+	var leftover: int = inv.add_item(item_data, amount)
+	if leftover >= amount:
+		return # Inventory is completely full
+
+	if leftover > 0:
+		amount = leftover
+		return # Picked up part of the stack, keep the rest on the ground
+
+	_consumed = true
+	set_deferred("monitoring", false)
+	if sfx_pickup:
+		var p := AudioStreamPlayer3D.new()
+		get_tree().current_scene.add_child(p)
+		p.global_position = global_position
+		p.stream = sfx_pickup
+		p.finished.connect(p.queue_free)
+		p.play()
+	queue_free()

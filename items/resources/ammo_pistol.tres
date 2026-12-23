@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_aexcg")
-id = "ammop"
+id = "ammo_pistol"
 display_name = "9mm"
 type = 1
 max_stack = 60

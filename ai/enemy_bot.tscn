@@ -10,7 +10,12 @@
 [ext_resource type="AudioStream" uid="uid://cccku1llv6g6" path="res://audio/enemy/man_hurt.mp3" id="6_grlxh"]
 [ext_resource type="AudioStream" uid="uid://dvdefej8elnci" path="res://audio/enemy/man_death_scream.mp3" id="7_qe05c"]
 [ext_resource type="AudioStream" uid="uid://lytwrfgpfdwj" path="res://audio/player/footstep.mp3" id="8_27id6"]
+[ext_resource type="PackedScene" uid="uid://dmtkve7nnh5vk" path="res://items/WorldPickup.tscn" id="9_6tojd"]
+[ext_resource type="Script" uid="uid://dlqv0id07w7op" path="res://items/item_data.gd" id="10_3dkl8"]
 [ext_resource type="PackedScene" uid="uid://13s2g7jwce45" path="res://weapons/models/stache.glb" id="10_27id6"]
+[ext_resource type="Resource" uid="uid://d0asqrbbs2w6x" path="res://items/resources/ammo_pistol.tres" id="11_3icjv"]
+[ext_resource type="Resource" uid="uid://bvbrkoi4smjei" path="res://items/resources/medkit.tres" id="12_3p3ih"]
+[ext_resource type="Resource" uid="uid://c4ikmbfkaey6w" path="res://items/resources/ammo_rifle.tres" id="13_s2fcd"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_3ny5e"]
 radius = 0.45
@@ -73,6 +78,9 @@ sfx_reload = ExtResource("5_27id6")
 sfx_hurt = ExtResource("6_grlxh")
 sfx_death = ExtResource("7_qe05c")
 sfx_footstep = ExtResource("8_27id6")
+pickup_scene = ExtResource("9_6tojd")
+loot_table = Array[ExtResource("10_3dkl8")]([ExtResource("11_3icjv"), ExtResource("12_3p3ih"), ExtResource("13_s2fcd")])
+drop_chance = 1.0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=2070284289]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
