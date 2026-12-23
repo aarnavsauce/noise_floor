@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://dk22rx1kgoedj"]
+
+[ext_resource type="Script" uid="uid://dlqv0id07w7op" path="res://items/item_data.gd" id="1_oe5cv"]
+
+[resource]
+script = ExtResource("1_oe5cv")
+id = "cig"
+display_name = "Marlboro Reds"
+max_stack = 20
+description = "Steadies your nerves."
+heal_amount = 5.0
+stamina_restore = 30.0

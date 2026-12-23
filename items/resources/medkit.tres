@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="ItemData" format=3 uid="uid://bvbrkoi4smjei"]
+
+[ext_resource type="Script" uid="uid://dlqv0id07w7op" path="res://items/item_data.gd" id="1_n6ql5"]
+
+[resource]
+script = ExtResource("1_n6ql5")
+max_stack = 4
+heal_amount = 45.0

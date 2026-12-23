@@ -51,7 +51,11 @@ var _investigate_pos: Vector3 = Vector3.ZERO
 # rush range
 @export var rush_range: float = 8.0 # inside this distance, ignore cover and push straight in
 
-
+@export_group("Loot Drops")
+@export var pickup_scene: PackedScene
+@export var loot_table: Array[ItemData] = []
+@export var drop_chance: float = 0.65
+var chosen: ItemData = loot_table.pick_random()
 
 var _alert_sfx_cooldown: float = 0.0
 
@@ -1369,6 +1373,21 @@ func _get_player_camera_dot() -> float:
 func _is_in_player_view() -> bool:
 	return _get_player_camera_dot() > 0.45 # Roughly inside ~63° half-cone
 
+func _drop_loot() -> void:
+	if not pickup_scene or loot_table.is_empty():
+		return
+	if randf() > drop_chance:
+		return
+	var chosen: ItemData = loot_table.pick_random()
+	var drop := pickup_scene.instantiate() as WorldPickup
+	if not drop or not chosen:
+		return
+
+	drop.item = chosen
+	drop.quantity = randi_range(4, 12) if chosen.type == ItemData.Type.AMMO else 1
+	get_tree().current_scene.add_child(drop)
+	drop.global_position = global_position + Vector3.UP * 0.4
+
 func _on_died() -> void:
 	if current_cover:
 		current_cover.release(self)
@@ -1394,5 +1413,8 @@ func _on_died() -> void:
 
 	if blackboard and blackboard.primary_engager == self:
 		blackboard.primary_engager = null
+	
+	# calling loot drop on death
+	_drop_loot()
 
 	queue_free()

@@ -19,8 +19,8 @@
 [ext_resource type="Script" uid="uid://crcdlaqlsdb8i" path="res://ai/enemy_spawner.gd" id="16_j3ovx"]
 [ext_resource type="PackedScene" uid="uid://balprajye6q8d" path="res://world/flora/red_oak.tscn" id="17_uhrtu"]
 [ext_resource type="Script" uid="uid://bg1lf6k5nurf7" path="res://ai/enemy_spawn_data.gd" id="17_w00qy"]
-[ext_resource type="Script" uid="uid://bigp0i50755cy" path="res://sounds/audio_path.gd" id="19_8boxl"]
-[ext_resource type="AudioStream" uid="uid://brkwxrtmmyrgc" path="res://sounds/the bay.mp3" id="19_pn13i"]
+[ext_resource type="Script" uid="uid://bigp0i50755cy" path="res://audio/audio_path.gd" id="19_8boxl"]
+[ext_resource type="AudioStream" uid="uid://brkwxrtmmyrgc" path="res://audio/sounds/the bay.mp3" id="19_pn13i"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_be8ea"]
 size = Vector2(600, 600)

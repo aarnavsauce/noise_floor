@@ -184,6 +184,8 @@ func _update_wall_ray() -> void:
 		wall_push_t = 0.0
 
 func _shoot() -> void:
+	if Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
+		return
 	var player := get_parent()
 	if player and player.get("_is_healing"):
 		return
