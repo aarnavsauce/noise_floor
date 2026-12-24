@@ -1,7 +1,20 @@
 [gd_scene format=3 uid="uid://bd3bt08c4gxq0"]
 
 [ext_resource type="PackedScene" uid="uid://crnu78ewuhyqu" path="res://world/flora/honey_locust_street.glb" id="1_lh8ry"]
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="2_q26xv"]
 
 [node name="Node3D" type="Node3D" unique_id=1532665335]
 
 [node name="honey_locust_street" parent="." unique_id=1260469208 instance=ExtResource("1_lh8ry")]
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("2_q26xv")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.2974455, 0, 0)
+
+[node name="CoverNode2" parent="." unique_id=1681826567 instance=ExtResource("2_q26xv")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00786078, 0, 1.3431675)
+
+[node name="CoverNode3" parent="." unique_id=1217019463 instance=ExtResource("2_q26xv")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.266623, 0, -0.0014709234)
+
+[node name="CoverNode4" parent="." unique_id=122090450 instance=ExtResource("2_q26xv")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.00020122528, 0, -1.2395315)

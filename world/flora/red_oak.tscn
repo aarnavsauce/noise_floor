@@ -1,9 +1,22 @@
 [gd_scene format=3 uid="uid://balprajye6q8d"]
 
 [ext_resource type="PackedScene" uid="uid://bj8xew6cfn02i" path="res://world/flora/red_oak.glb" id="1_bee8r"]
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="2_namph"]
 
 [node name="Red_Oak_Node" type="Node3D" unique_id=570252070]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.28593755, 0)
 
 [node name="red_oak" parent="." unique_id=764978225 instance=ExtResource("1_bee8r")]
-transform = Transform3D(1.195, 0, 0, 0, 1, 0, 0, 0, 1.195, -0.056884646, -1.8971257, -0.13983965)
+transform = Transform3D(1.195, 0, 0, 0, 1, 0, 0, 0, 1.195, -0.056884646, -0.46830368, -0.13983965)
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("2_namph")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45478475, 1.7608244)
+
+[node name="CoverNode2" parent="." unique_id=891228464 instance=ExtResource("2_namph")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0.45478475, -1.8427758)
+
+[node name="CoverNode3" parent="." unique_id=2089982082 instance=ExtResource("2_namph")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.8018001, 0.45478475, -0.040975768)
+
+[node name="CoverNode4" parent="." unique_id=1943853615 instance=ExtResource("2_namph")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.8018001, 0.45478475, -0.04097561)

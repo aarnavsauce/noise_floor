@@ -1,58 +1,39 @@
-[gd_scene format=4 uid="uid://c01ba224omw84"]
+[gd_scene format=3 uid="uid://c01ba224omw84"]
 
+[ext_resource type="PackedScene" uid="uid://juicnrplr5hq" path="res://world/buildings/townhouse.glb" id="1_3mtae"]
 [ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="1_26rv1"]
-
-[sub_resource type="PrismMesh" id="PrismMesh_4kxhb"]
-size = Vector3(11.235, 1.495, 6.715)
-
-[sub_resource type="ArrayMesh" id="ArrayMesh_86253"]
-_surfaces = [{
-"aabb": AABB(-3.35, -4.25, -5, 6.7, 8.5, 10),
-"attribute_data": PackedByteArray("AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/AACAPwAAgD8AAIA/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACAPwAAgD8AAIA/"),
-"format": 34359738391,
-"primitive": 3,
-"uv_scale": Vector4(0, 0, 0, 0),
-"vertex_count": 36,
-"vertex_data": PackedByteArray("ZmZWwAAAiMAAAKBAZmZWwAAAiMAAAKDAZmZWwAAAiEAAAKDAZmZWQAAAiMAAAKDAZmZWwAAAiMAAAKDAZmZWwAAAiMAAAKBAZmZWwAAAiEAAAKDAZmZWwAAAiMAAAKDAZmZWQAAAiMAAAKDAZmZWwAAAiEAAAKDAZmZWwAAAiEAAAKBAZmZWwAAAiMAAAKBAZmZWwAAAiMAAAKBAZmZWwAAAiEAAAKBAZmZWQAAAiEAAAKBAZmZWQAAAiEAAAKBAZmZWwAAAiEAAAKBAZmZWwAAAiEAAAKDAZmZWwAAAiMAAAKBAZmZWQAAAiMAAAKBAZmZWQAAAiMAAAKDAZmZWQAAAiEAAAKBAZmZWQAAAiMAAAKBAZmZWwAAAiMAAAKBAZmZWQAAAiMAAAKDAZmZWQAAAiMAAAKBAZmZWQAAAiEAAAKBAZmZWQAAAiMAAAKDAZmZWQAAAiEAAAKDAZmZWwAAAiEAAAKDAZmZWwAAAiEAAAKDAZmZWQAAAiEAAAKDAZmZWQAAAiEAAAKBAZmZWQAAAiEAAAKBAZmZWQAAAiEAAAKDAZmZWQAAAiMAAAKDAAAD/f/9//n8AAP9//3/+fwAA/3//f/5//38AAP//AAD/fwAA//8AAP9/AAD//wAA/////wAA/z//////AAD/P/////8AAP8/AAD/f/9//n8AAP9//3/+fwAA/3//f/5//3//fwAA/z//f/9/AAD/P/9//38AAP8//3//////AAD/f/////8AAP9//////wAA/38AAP//AAD/fwAA//8AAP9/AAD//wAA/3//fwAA/z//f/9/AAD/P/9//38AAP8/////f/9//n////9//3/+f////3//f/5//////wAA/z//////AAD/P/////8AAP8//3//////AAD/f/////8AAP9//////wAA////f/9//n////9//3/+f////3//f/5/")
-}]
 
 [node name="Node3D" type="Node3D" unique_id=2044157871]
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1504689824]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 0, 9.206909, 0)
-mesh = SubResource("PrismMesh_4kxhb")
+[node name="townhouse2" parent="." unique_id=1266955000 instance=ExtResource("1_3mtae")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -0.00025271252, 0, -0.27331543)
 
-[node name="CSGBox3D" type="CSGBox3D" parent="." unique_id=1689275692]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 0)
-visible = false
-use_collision = true
-size = Vector3(6.7, 8.5, 10)
+[node name="townhouse3" parent="." unique_id=1677475004 instance=ExtResource("1_3mtae")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -6.5842915, 0, -0.27331543)
 
-[node name="CSGBakedMeshInstance3D" type="MeshInstance3D" parent="." unique_id=191841802]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.25, 0)
-cast_shadow = 2
-mesh = SubResource("ArrayMesh_86253")
+[node name="townhouse4" parent="." unique_id=1154643409 instance=ExtResource("1_3mtae")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 6.59779, 0, -0.27331543)
 
 [node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("1_26rv1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8222446, 0.054158926, 5.754476)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.178364, 0.054158926, 5.754476)
 
 [node name="CoverNode2" parent="." unique_id=604538493 instance=ExtResource("1_26rv1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.7836967, 0.054158926, 5.754476)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.128307, 0.054158926, 5.754476)
 
 [node name="CoverNode5" parent="." unique_id=256520224 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -2.7836967, 0.054158926, -6.0463443)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.881414, 0.054158926, -6.0463443)
 
 [node name="CoverNode6" parent="." unique_id=1805342410 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 2.8222446, 0.054158926, -6.0463433)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.304007, 0.054158926, -6.0463433)
 
 [node name="CoverNode3" parent="." unique_id=64152909 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.255527, 0.054158926, -4.2925677)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.864282, 0.054158926, -4.2925677)
 
 [node name="CoverNode4" parent="." unique_id=576685768 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 4.2555275, 0.054158926, 4.229742)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.864283, 0.054158926, 4.229742)
 
 [node name="CoverNode7" parent="." unique_id=368152501 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.6358232, 0.054158926, 4.229742)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10.89028, 0.054158926, 4.229742)
 
 [node name="CoverNode8" parent="." unique_id=1462947815 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -4.635823, 0.054158926, -4.292568)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -10.890279, 0.054158926, -4.292568)

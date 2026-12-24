@@ -1,0 +1,5 @@
+[gd_scene format=3 uid="uid://baukk8jt2ceko"]
+
+[ext_resource type="PackedScene" uid="uid://juicnrplr5hq" path="res://world/buildings/townhouse.glb" id="1_l8y4u"]
+
+[node name="townhouse2" unique_id=1677475004 instance=ExtResource("1_l8y4u")]
