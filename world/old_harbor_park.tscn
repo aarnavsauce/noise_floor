@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" uid="uid://b0ngkmsjcuh0d" path="res://world/props/bench.tscn" id="12_wdnp0"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="13_eidlm"]
 [ext_resource type="Script" uid="uid://crcdlaqlsdb8i" path="res://ai/enemy_spawner.gd" id="16_j3ovx"]
+[ext_resource type="PackedScene" uid="uid://cjs3oy0rfrdx5" path="res://world/save_point.tscn" id="16_ov1m7"]
 [ext_resource type="PackedScene" uid="uid://balprajye6q8d" path="res://world/flora/red_oak.tscn" id="17_uhrtu"]
 [ext_resource type="Script" uid="uid://bg1lf6k5nurf7" path="res://ai/enemy_spawn_data.gd" id="17_w00qy"]
 [ext_resource type="PackedScene" uid="uid://1aeqq4gta4ns" path="res://world/props/box_truck.tscn" id="18_26i0b"]
@@ -721,6 +722,9 @@ transform = Transform3D(0.9285769, 0, -0.37114006, 0, 1, 0, 0.37114006, 0, 0.928
 [node name="bench2" parent="NavigationRegion3D/100GazeboZone" unique_id=1067273574 instance=ExtResource("12_wdnp0")]
 transform = Transform3D(-0.91903865, 0, -0.39416733, 0, 1, 0, 0.39416733, 0, -0.91903865, 209.38206, 4.0000114, 106.11265)
 
+[node name="SavePoint" parent="NavigationRegion3D/100GazeboZone" unique_id=2040771404 instance=ExtResource("16_ov1m7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.88074, 4.1500115, 99.07729)
+
 [node name="100FrontRow" parent="NavigationRegion3D" unique_id=942037106 instance=ExtResource("12_j3ovx")]
 
 [node name="EnemySpawner1" type="Node3D" parent="NavigationRegion3D/100FrontRow" unique_id=1275969569]
@@ -881,6 +885,12 @@ transform = Transform3D(0.054590583, 0, 0.9985088, 0, 1, 0, -0.9985088, 0, 0.054
 
 [node name="gazebostop" parent="NavigationRegion3D" unique_id=1957381511 instance=ExtResource("20_ov1m7")]
 transform = Transform3D(0.09313157, 0, 0.9956538, 0, 1, 0, -0.9956538, 0, 0.09313157, 154.23253, 4.050003, 144.07782)
+
+[node name="SavePoint" parent="NavigationRegion3D" unique_id=2123211009 instance=ExtResource("16_ov1m7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.04102, 4.104183, 83.10721)
+
+[node name="SavePoint2" parent="NavigationRegion3D" unique_id=757780416 instance=ExtResource("16_ov1m7")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.868359, 4.07296, 154.92612)
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1247044958]
 transform = Transform3D(-0.4226183, -0.15270324, 0.89335066, 0, 0.98570347, 0.16848937, -0.9063077, 0.071206704, -0.41657633, 0, 103.304504, 0)

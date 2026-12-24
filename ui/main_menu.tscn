@@ -1,0 +1,59 @@
+[gd_scene format=3 uid="uid://cstbc46jedv7j"]
+
+[ext_resource type="Script" uid="uid://g580iy81606u" path="res://ui/main_menu.gd" id="1_0dkrt"]
+[ext_resource type="PackedScene" uid="uid://byx2vyv2nupua" path="res://ui/settings_panel.tscn" id="1_t7e0r"]
+
+[node name="MainMenu" type="Control" unique_id=1235076734]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_0dkrt")
+game_scene_path = "uid://de4gql1bdc860"
+
+[node name="Background" type="ColorRect" parent="." unique_id=553600382]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.3113051, 0.3268912, 0.3372549, 1)
+
+[node name="SettingsPanel" parent="." unique_id=1850635125 instance=ExtResource("1_t7e0r")]
+layout_mode = 1
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=930407401]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 36.0
+offset_top = -81.5
+offset_right = 171.0
+offset_bottom = 81.5
+grow_vertical = 2
+
+[node name="Title" type="Label" parent="VBox" unique_id=949342393]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "NOISE_FLOOR"
+horizontal_alignment = 3
+
+[node name="ContinueButton" type="Button" parent="VBox" unique_id=1645496509]
+layout_mode = 2
+text = "Continue"
+
+[node name="StartButton" type="Button" parent="VBox" unique_id=1881972081]
+layout_mode = 2
+text = "New Game"
+
+[node name="SettingsButton" type="Button" parent="VBox" unique_id=1819526221]
+layout_mode = 2
+text = "Settings"
+
+[node name="QuitButton" type="Button" parent="VBox" unique_id=1769554308]
+layout_mode = 2
+text = "Quit"

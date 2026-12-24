@@ -100,10 +100,10 @@ polygon = PackedVector2Array(-11.767731, -4.0235596, 5.300888, 3.2482796, 72.814
 transform = Transform3D(0.91503227, 0, 0.40338072, 0, 1, 0, -0.40338072, 0, 0.91503227, 42.00386, -1.5785103, 52.797474)
 
 [node name="chevy_express" parent="NavZone100FrontRow" unique_id=1060852479 instance=ExtResource("5_t55ls")]
-transform = Transform3D(-0.3419007, 0, 0.93973607, 0, 1, 0, -0.93973607, 0, -0.3419007, 47.870796, -1.5193658, 57.584934)
+transform = Transform3D(-0.3419007, 0, 0.93973607, 0, 1, 0, -0.93973607, 0, -0.3419007, 47.870796, -1.5554271, 57.584934)
 
 [node name="chevy_express2" parent="NavZone100FrontRow" unique_id=779723124 instance=ExtResource("5_t55ls")]
-transform = Transform3D(0.3419008, 0, -0.939736, 0, 1, 0, 0.939736, 0, 0.3419008, 35.325882, -1.5193658, 67.52608)
+transform = Transform3D(0.3419008, 0, -0.939736, 0, 1, 0, 0.939736, 0, 0.3419008, 35.325882, -1.5561213, 67.52608)
 
 [node name="low_barrier_conc6" parent="NavZone100FrontRow" unique_id=1610027284 instance=ExtResource("6_h5s5x")]
 transform = Transform3D(0.9110398, 0, 0.4123183, 0, 1, 0, -0.4123183, 0, 0.9110398, 19.388992, -1.523634, 40.45284)

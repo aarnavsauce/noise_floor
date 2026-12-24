@@ -25,13 +25,15 @@ extends CharacterBody3D
 @onready var health: HealthComponent = $HealthComponent
 @onready var health_label: Label = $HUD/HealthLabel
 @onready var death_screen: ColorRect = $DeathCanvasLayer/DeathScreen
-@onready var restart_button: Button = $DeathCanvasLayer/DeathScreen/VBoxContainer/RestartButton
+#@onready var restart_button: Button = $DeathCanvasLayer/DeathScreen/VBoxContainer/RestartButton
 @onready var ammo_label: Label = $HUD/AmmoLabel
 @onready var fire_mode_label: Label = $HUD/FireModeLabel
 @onready var weapon_manager: WeaponManager = $WeaponManager
 @onready var player_audio: AudioStreamPlayer = $PlayerAudio
 @onready var damage_flash: ColorRect = $HUD/DamageFlash
 @onready var medkit_label: Label = $HUD/MedkitLabel
+@onready var load_save_btn: Button = $DeathCanvasLayer/DeathScreen/VBoxContainer/LoadSaveButton
+@onready var main_menu_btn: Button = $DeathCanvasLayer/DeathScreen/VBoxContainer/MainMenuButton
 
 @export_group("Audio")
 @export var sfx_footstep: AudioStream
@@ -71,11 +73,16 @@ func _ready() -> void:
 	health.died.connect(_on_died)
 	medkit_changed.connect(_on_medkit_changed)
 
-	restart_button.pressed.connect(_on_restart_pressed)
+	#restart_button.pressed.connect(_on_restart_pressed)
 	death_screen.visible = false
 
 	_last_health = health.max_health
 	_on_health_changed(health.current_health, health.max_health)
+	
+	if load_save_btn:
+		load_save_btn.pressed.connect(_on_load_save_pressed)
+	if main_menu_btn:
+		main_menu_btn.pressed.connect(_on_main_menu_pressed)
 
 	if has_node("Inventory"):
 		var inv := $Inventory as InventoryComponent
@@ -91,6 +98,10 @@ func _ready() -> void:
 		if weapon_manager.weapon_data:
 			_on_ammo_changed(weapon_manager.current_ammo, weapon_manager._get_inventory_ammo(weapon_manager.weapon_data), false)
 		_on_fire_mode_changed(weapon_manager.is_auto_mode)
+		
+	mouse_sensitivity = SaveManager.mouse_sensitivity
+	if SaveManager.pending_load:
+		SaveManager.call_deferred("apply_save_to_player", self)
 
 func _on_inventory_changed() -> void:
 	medkit_changed.emit(_get_inv_medkits(), _is_healing)
@@ -123,8 +134,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		head_pivot.rotate_x(-event.relative.y * mouse_sensitivity)
 		head_pivot.rotation.x = clampf(head_pivot.rotation.x, deg_to_rad(-85.0), deg_to_rad(85.0))
 
-	if event.is_action_pressed("ui_cancel"):
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED else Input.MOUSE_MODE_CAPTURED
+
 
 func _physics_process(delta: float) -> void:
 	# 1. Gravity
@@ -264,15 +274,31 @@ func _on_health_changed(current: float, max_hp: float) -> void:
 
 func _on_died() -> void:
 	death_screen.visible = true
+	if load_save_btn:
+		load_save_btn.visible = SaveManager.has_save()
+		load_save_btn.disabled = true
 	_can_restart = false
-	restart_button.disabled = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
 	await get_tree().create_timer(0.8, true).timeout
 	if death_screen.visible:
 		_can_restart = true
-		restart_button.disabled = false
+		if load_save_btn:
+			load_save_btn.disabled = false
+			
+func _on_load_save_pressed() -> void:
+	if not _can_restart:
+		return
+	_can_restart = false
+	if SaveManager.has_save():
+		SaveManager.pending_load = true
+	get_tree().paused = false
+	get_tree().call_deferred("reload_current_scene")
+
+func _on_main_menu_pressed() -> void:
+	get_tree().paused = false
+	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 
 func _on_respawn_pressed() -> void:
 	global_transform = _spawn_transform

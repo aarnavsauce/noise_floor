@@ -1,0 +1,65 @@
+[gd_scene format=3 uid="uid://bqhykdhe4aec0"]
+
+[ext_resource type="PackedScene" uid="uid://byx2vyv2nupua" path="res://ui/settings_panel.tscn" id="1_50142"]
+[ext_resource type="Script" uid="uid://b8hs375mq1o1e" path="res://ui/pause_menu.gd" id="1_ejwgg"]
+
+[node name="PauseMenu" type="CanvasLayer" unique_id=1329187793]
+process_mode = 3
+script = ExtResource("1_ejwgg")
+
+[node name="Dimmer" type="ColorRect" parent="." unique_id=1055817763]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.648)
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=613879213]
+process_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel" unique_id=1988992501]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Panel/VBox" unique_id=1749156875]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "PAUSED"
+
+[node name="ResumeButton" type="Button" parent="Panel/VBox" unique_id=1530367732]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Resume"
+
+[node name="SettingsButton" type="Button" parent="Panel/VBox" unique_id=1794908436]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Settings"
+
+[node name="MainMenuButton" type="Button" parent="Panel/VBox" unique_id=537387560]
+layout_mode = 2
+text = "Return to Start Menu"
+
+[node name="SettingsPanel" parent="." unique_id=1850635125 instance=ExtResource("1_50142")]
+visible = false
+anchors_preset = 0
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 0.0
+anchor_bottom = 0.0
+offset_left = 234.0
+offset_top = 115.5
+offset_right = 406.0
+offset_bottom = 284.5

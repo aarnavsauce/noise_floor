@@ -1,0 +1,61 @@
+[gd_scene format=3 uid="uid://byx2vyv2nupua"]
+
+[ext_resource type="Script" uid="uid://cdyatcyym4g1e" path="res://ui/settings_panel.gd" id="1_xc77b"]
+
+[node name="SettingsPanel" type="PanelContainer" unique_id=1850635125]
+process_mode = 3
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -68.0
+offset_top = -93.5
+offset_right = 68.0
+offset_bottom = 93.5
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xc77b")
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=451697673]
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+
+[node name="Title" type="Label" parent="VBox" unique_id=756136179]
+layout_mode = 2
+size_flags_horizontal = 4
+text = "Settings"
+
+[node name="VolLabel" type="Label" parent="VBox" unique_id=1476963322]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 12
+text = "Master Volume"
+
+[node name="VolumeSlider" type="HSlider" parent="VBox" unique_id=1926213203]
+layout_mode = 2
+max_value = 1.0
+step = 0.05
+
+[node name="SensLabel" type="Label" parent="VBox" unique_id=775552621]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 12
+text = "Mouse Senistivity"
+
+[node name="SensSlider" type="HSlider" parent="VBox" unique_id=183018729]
+layout_mode = 2
+min_value = 0.001
+max_value = 0.006
+step = 0.0
+value = 0.001
+
+[node name="FullscreenCheck" type="CheckButton" parent="VBox" unique_id=137385614]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "Fullscreen"
+
+[node name="BackButton" type="Button" parent="VBox" unique_id=416401743]
+layout_mode = 2
+text = "Back"

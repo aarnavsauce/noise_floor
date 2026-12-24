@@ -7,6 +7,7 @@
 [ext_resource type="Resource" uid="uid://dlvoh30toog6j" path="res://weapons/ak74_data.tres" id="3_yw30f"]
 [ext_resource type="PackedScene" uid="uid://dr3a1mcvi7kxc" path="res://weapons/bullet.tscn" id="4_qjkh3"]
 [ext_resource type="Resource" uid="uid://d0asqrbbs2w6x" path="res://items/resources/ammo_pistol.tres" id="4_wodsf"]
+[ext_resource type="PackedScene" uid="uid://bqhykdhe4aec0" path="res://ui/pause_menu.tscn" id="5_32hag"]
 [ext_resource type="Script" uid="uid://ba3pefcudvknl" path="res://player/crosshair.gd" id="5_qjkh3"]
 [ext_resource type="Script" uid="uid://de3l2ghcro7dm" path="res://weapons/weapon_data.gd" id="6_2ieo8"]
 [ext_resource type="Script" uid="uid://b0deqvuby6b0q" path="res://core/components/health_component.gd" id="6_boad6"]
@@ -38,6 +39,10 @@ script = ExtResource("1_oul6g")
 sfx_footstep = ExtResource("2_ebec5")
 sfx_hurt = ExtResource("3_ebec5")
 starting_pistol_ammo = ExtResource("4_wodsf")
+
+[node name="PauseMenu" parent="." unique_id=1329187793 instance=ExtResource("5_32hag")]
+process_mode = 0
+visible = false
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=556589937]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
@@ -178,10 +183,14 @@ grow_vertical = 2
 layout_mode = 2
 text = "KIA - SIGNAL LOST"
 
-[node name="RestartButton" type="Button" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=1734399821]
+[node name="LoadSaveButton" type="Button" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=1734399821]
 layout_mode = 2
 focus_mode = 0
-text = "Restart Zone"
+text = "Last Save"
+
+[node name="MainMenuButton" type="Button" parent="DeathCanvasLayer/DeathScreen/VBoxContainer" unique_id=1961270752]
+layout_mode = 2
+text = "Start Menu"
 
 [node name="PostProcessLayer" type="CanvasLayer" parent="." unique_id=522589018]
 layer = 4

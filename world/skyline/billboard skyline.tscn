@@ -49,7 +49,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fpbsl"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.582)
 albedo_texture = ExtResource("9_iekor")
 texture_filter = 0
@@ -57,7 +56,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1ngjd"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.53300005)
 albedo_texture = ExtResource("10_jugry")
 texture_filter = 0
@@ -65,7 +63,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jq1wa"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.521)
 albedo_texture = ExtResource("11_01jeb")
 texture_filter = 0
@@ -73,7 +70,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o5lh8"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.661)
 albedo_texture = ExtResource("12_idsfd")
 texture_filter = 0
