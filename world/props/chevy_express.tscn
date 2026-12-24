@@ -1,0 +1,46 @@
+[gd_scene format=3 uid="uid://ojevilqgu7gn"]
+
+[ext_resource type="PackedScene" uid="uid://clkqfcbkytvbv" path="res://world/props/glbs/chevy_express.glb" id="1_bq2k4"]
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="2_acveo"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_acveo"]
+size = Vector3(2.1069336, 0.93566895, 5.2177124)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_fmxyv"]
+size = Vector3(2.1069336, 1.1210327, 3.5677185)
+
+[node name="chevy_express" type="StaticBody3D" unique_id=1060852479]
+
+[node name="chevy_express" parent="." unique_id=1001327641 instance=ExtResource("1_bq2k4")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=651566964]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031738281, 0.82878494, 0.013092041)
+shape = SubResource("BoxShape3D_acveo")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=1341916505]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031738281, 1.8674328, -0.8119049)
+shape = SubResource("BoxShape3D_fmxyv")
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("2_acveo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5948578, 0, 3.3319888)
+
+[node name="CoverNode2" parent="." unique_id=376689025 instance=ExtResource("2_acveo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65743506, 0, 3.3319888)
+
+[node name="CoverNode3" parent="." unique_id=1104688443 instance=ExtResource("2_acveo")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.9241028, -2.3841858e-07, 1.8450463)
+
+[node name="CoverNode4" parent="." unique_id=1436377252 instance=ExtResource("2_acveo")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.934825, 0, -2.105483)
+
+[node name="CoverNode5" parent="." unique_id=49274817 instance=ExtResource("2_acveo")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.78958464, 0, -3.3658488)
+
+[node name="CoverNode6" parent="." unique_id=1863081325 instance=ExtResource("2_acveo")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.86544156, 1.1920929e-07, -3.2589333)
+
+[node name="CoverNode7" parent="." unique_id=1686958708 instance=ExtResource("2_acveo")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 1.80698, 1.1920929e-07, -2.1180882)
+
+[node name="CoverNode8" parent="." unique_id=1470721949 instance=ExtResource("2_acveo")]
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 1.825266, 1.1920929e-07, 1.889086)

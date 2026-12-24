@@ -1,0 +1,21 @@
+[gd_scene format=3 uid="uid://cspxygmw623ci"]
+
+[ext_resource type="PackedScene" uid="uid://dg3ihpog6egt" path="res://world/props/glbs/brickplanter.glb" id="1_mpc0u"]
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="2_rln2s"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rln2s"]
+size = Vector3(2.3934326, 0.76678467, 1)
+
+[node name="brick_planter" type="StaticBody3D" unique_id=1566902868]
+
+[node name="brickplanter" parent="." unique_id=1077363331 instance=ExtResource("1_mpc0u")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1642328656]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.1035156e-05, 0.38116616, 0)
+shape = SubResource("BoxShape3D_rln2s")
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("2_rln2s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.013106391, 0, 1.2069825)
+
+[node name="CoverNode2" parent="." unique_id=1212026649 instance=ExtResource("2_rln2s")]
+transform = Transform3D(-0.38256243, 0.92286795, 0.044281077, 0.92286795, 0.3793869, 0.06618594, 0.04428122, 0.06618583, -0.99682426, 0.013106391, 0, -0.973735)

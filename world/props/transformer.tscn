@@ -1,0 +1,27 @@
+[gd_scene format=3 uid="uid://bjksh72618dc5"]
+
+[ext_resource type="PackedScene" uid="uid://df3hredsnxbkm" path="res://world/props/glbs/transformer.glb" id="1_5ltuq"]
+[ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="2_lttwm"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lttwm"]
+size = Vector3(1.2930298, 1.6135254, 1.1665039)
+
+[node name="transformer" type="StaticBody3D" unique_id=176067841]
+
+[node name="transformer" parent="." unique_id=1202884227 instance=ExtResource("1_5ltuq")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=771757463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.00088500977, 0.817749, 0.0017089844)
+shape = SubResource("BoxShape3D_lttwm")
+
+[node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("2_lttwm")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.0533239)
+
+[node name="CoverNode2" parent="." unique_id=1447155152 instance=ExtResource("2_lttwm")]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 0, -1.1709337)
+
+[node name="CoverNode3" parent="." unique_id=450402631 instance=ExtResource("2_lttwm")]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.1121287, 0, -0.058804978)
+
+[node name="CoverNode4" parent="." unique_id=2078829533 instance=ExtResource("2_lttwm")]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 1.1121287, 0, -0.05880488)

@@ -70,6 +70,7 @@ wall_ray = NodePath("../HeadPivot/LeanPivot/Camera3D/WallRay")
 viewmodel = NodePath("../HeadPivot/LeanPivot/WeaponViewmodel")
 
 [node name="WeaponAudio" type="AudioStreamPlayer" parent="WeaponManager" unique_id=1832643375]
+max_polyphony = 10
 
 [node name="HUD" type="CanvasLayer" parent="." unique_id=241968386]
 layer = 2

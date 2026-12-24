@@ -9,7 +9,9 @@ radius = 0.9
 size = Vector3(0.3, 0.2, 0.3)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_atdpi"]
-albedo_color = Color(1, 0.22640467, 0.7166995, 1)
+albedo_color = Color(1, 0.014467537, 0, 1)
+emission_enabled = true
+emission = Color(1, 0.015686275, 0, 1)
 
 [node name="WorldPickup" type="Area3D" unique_id=221958119]
 collision_layer = 0

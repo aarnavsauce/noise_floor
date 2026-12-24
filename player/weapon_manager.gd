@@ -315,11 +315,14 @@ func _start_reload() -> void:
 	ammo_changed.emit(current_ammo, reserve_ammo, false)
 
 func _play_sfx(stream: AudioStream, pitch_jitter: float = 0.05) -> void:
-	if not weapon_audio or not stream:
+	if not stream:
 		return
-	weapon_audio.stream = stream
-	weapon_audio.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
-	weapon_audio.play()
+	var p := AudioStreamPlayer.new()
+	p.stream = stream
+	p.pitch_scale = randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter)
+	add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
 
 func reset_on_respawn() -> void:
 	_recoil_offset = Vector3.ZERO

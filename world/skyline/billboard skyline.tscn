@@ -165,7 +165,7 @@ texture_filter = 0
 texture = ExtResource("3_tnvmt")
 
 [node name="carson5" type="Sprite3D" parent="." unique_id=1866565180]
-transform = Transform3D(0.5662842, 0, -0.8242101, 0, 1, 0, 0.8242101, 0, 0.5662842, 1956.0266, -8.964165, -605.895)
+transform = Transform3D(0.7276994, 0, -0.6858963, 0, 1, 0, 0.6858963, 0, 0.7276994, 1751.8627, -8.964165, -795.48315)
 material_override = SubResource("StandardMaterial3D_fpbsl")
 offset = Vector2(0, 150)
 pixel_size = 1.0
@@ -174,7 +174,7 @@ texture_filter = 0
 texture = ExtResource("3_tnvmt")
 
 [node name="carson7" type="Sprite3D" parent="." unique_id=1231328241]
-transform = Transform3D(0.2910359, 0, -0.95671225, 0, 1, 0, 0.95671225, 0, 0.2910359, 2102.722, -24.482887, -431.1391)
+transform = Transform3D(0.49417156, 0, -0.8693645, 0, 1, 0, 0.8693645, 0, 0.49417156, 2176.2175, -24.482887, -539.1908)
 material_override = SubResource("StandardMaterial3D_1ngjd")
 offset = Vector2(0, 150)
 pixel_size = 1.0
@@ -183,7 +183,7 @@ texture_filter = 0
 texture = ExtResource("3_tnvmt")
 
 [node name="carson8" type="Sprite3D" parent="." unique_id=616788644]
-transform = Transform3D(-0.59070414, 0, -0.80688834, 0, 1, 0, 0.80688834, 0, -0.59070414, 1399.5568, -50.809315, 608.1511)
+transform = Transform3D(-0.5347588, 0, -0.8450048, 0, 1, 0, 0.8450048, 0, -0.5347588, 1647.6729, -50.809315, 451.9382)
 material_override = SubResource("StandardMaterial3D_jq1wa")
 offset = Vector2(0, 150)
 pixel_size = 1.0
@@ -192,7 +192,7 @@ texture_filter = 0
 texture = ExtResource("3_tnvmt")
 
 [node name="carson9" type="Sprite3D" parent="." unique_id=1192673214]
-transform = Transform3D(-0.69674456, 0, -0.7173196, 0, 1, 0, 0.7173196, 0, -0.69674456, 951.43634, -60.44659, 845.4463)
+transform = Transform3D(-0.69674456, 0, -0.7173196, 0, 1, 0, 0.7173196, 0, -0.69674456, 1038.4736, -60.44659, 716.6229)
 material_override = SubResource("StandardMaterial3D_o5lh8")
 offset = Vector2(0, 150)
 pixel_size = 1.0

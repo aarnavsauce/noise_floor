@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://b0ngkmsjcuh0d"]
+
+[ext_resource type="PackedScene" uid="uid://crsx7irx161rb" path="res://world/props/glbs/waterfrontbench.glb" id="1_sbf5f"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_c6tid"]
+size = Vector3(1.9942627, 0.11987305, 0.7956543)
+
+[node name="bench" type="StaticBody3D" unique_id=581384214]
+
+[node name="waterfrontbench" parent="." unique_id=597412312 instance=ExtResource("1_sbf5f")]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=193752503]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0033569336, 0.45983887, -0.00012207031)
+shape = SubResource("BoxShape3D_c6tid")
+
+[node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=355203269]
+transform = Transform3D(1, 0, 0, 0, 0.22067538, 0.97534734, 0, -0.97534734, 0.22067538, -0.0033569336, 0.7666629, 0.3786137)
+shape = SubResource("BoxShape3D_c6tid")

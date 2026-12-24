@@ -6,14 +6,15 @@
 [ext_resource type="PackedScene" uid="uid://cmgfkgyqk41hb" path="res://ai/target_dummy.tscn" id="3_3ny5e"]
 [ext_resource type="PackedScene" uid="uid://b3icpbsrqda4p" path="res://world/props/pillar_cover.tscn" id="3_hs6j3"]
 [ext_resource type="PackedScene" uid="uid://dnabm3n66n86t" path="res://world/props/doorway_wall.tscn" id="4_jftfa"]
-[ext_resource type="Script" uid="uid://dhatxci8kudws" path="res://ai/squad_blackboard.gd" id="5_bcf4f"]
 [ext_resource type="Texture2D" uid="uid://b6nx6765ctcfo" path="res://world/skybox/dawn.png" id="5_cboyj"]
 [ext_resource type="PackedScene" uid="uid://ban7dv0crkmcp" path="res://ai/enemy_bot.tscn" id="6_hs6j3"]
 [ext_resource type="PackedScene" uid="uid://cpcsrp51xjif8" path="res://items/pickup_item.tscn" id="10_bkxs7"]
 [ext_resource type="AudioStream" uid="uid://b7i4cktd5f75v" path="res://audio/enemy/reload_callout.wav" id="12_cboyj"]
 [ext_resource type="Resource" uid="uid://bvbrkoi4smjei" path="res://items/resources/medkit.tres" id="12_ih3jt"]
 [ext_resource type="AudioStream" uid="uid://kfe8yi6aq814" path="res://audio/weapons/rifle_reload.wav" id="13_1u2tf"]
+[ext_resource type="Script" uid="uid://bg1lf6k5nurf7" path="res://ai/enemy_spawn_data.gd" id="14_47pas"]
 [ext_resource type="Resource" uid="uid://c4ikmbfkaey6w" path="res://items/resources/ammo_rifle.tres" id="14_ldljc"]
+[ext_resource type="Script" uid="uid://crcdlaqlsdb8i" path="res://ai/enemy_spawner.gd" id="15_ldljc"]
 
 [sub_resource type="NavigationMesh" id="NavigationMesh_vo2xn"]
 vertices = PackedVector3Array(-2.25, 0.75, -4, -1, 0.75, -5.75, -1, 0.75, -6, -4.5, 0.75, -4, -1.25, 0.75, -99.75, -99.75, 0.75, -99.75, -99.75, 0.75, -3.5, -4.75, 0.75, -3.5, 4.75, 0.75, -6.5, 5, 0.75, -6, 5.75, 0.75, -6, 6, 0.75, -6.5, 12, 0.75, -99.75, -0.75, 0.75, -6.5, 11.5, 0.75, -6.5, 11.75, 0.75, -6, 11.75, 0.75, -5.75, 13.75, 0.75, -4, 16, 0.75, -4, 99.75, 0.75, -3.5, 99.75, 0.75, -99.75, 16.25, 0.75, -3.5, 5.75, 0.75, -5.5, 4.75, 0.75, -5.25, 5.75, 0.75, -2.25, -2, 0.75, -2.75, -0.5, 0.75, -2, -0.25, 0.75, -2.5, -1.75, 0.75, -3.75, 1.25, 0.75, -2.5, -0.75, 0.75, -5.25, 5, 0.75, -2, 1.5, 0.75, -1.5, 5, 0.75, -1.5, 11.25, 0.75, -2.5, 11.5, 0.75, -2, 13.5, 0.75, -2.75, 13.25, 0.75, -3.75, 11.5, 0.75, -5.25, 6.25, 0.75, -2, 9.5, 0.75, -2.25, 9.5, 0.75, -0.75, 8.75, 0.75, 2.75, 10.5, 0.75, 2.5, 6.25, 0.75, 2, 10.5, 0.75, -0.5, -5.5, 0.75, 1.5, -4.75, 0.75, -3.25, -99.75, 0.75, 3, -5.75, 0.75, 3, 15.75, 0.75, -2.75, 16, 0.75, 1.5, 16.75, 0.75, 1.75, 99.75, 0.75, 3, 16.75, 0.75, 3, -0.5, 0.75, -0.75, -4.5, 0.75, 3.25, -2.25, 0.75, 3.25, -2, 0.75, 2.5, -4.5, 0.75, 1.75, -4.5, 0.75, -2.75, 0.5, 0.75, 2.5, 0.5, 0.75, -0.5, 13.25, 0.75, 2.5, 13.5, 0.75, 3.25, 15.5, 0.75, 3.25, 15.5, 0.75, 1.75, 11.5, 0.75, -0.75, 0, 3.75, -2, 0, 3.75, -1, 1, 3.75, -1, 1, 3.75, -2, 10, 3.75, -2, 10, 3.75, -1, 11, 3.75, -1, 11, 3.75, -2, 0.25, 0.75, -1.75, 0.25, 0.75, -1.25, 0.75, 0.75, -1.25, 0.75, 0.75, -1.75, 10.25, 0.75, -1.75, 10.25, 0.75, -1.25, 10.75, 0.75, -1.25, 10.75, 0.75, -1.75, -1, 0.75, 3.75, -1, 0.75, 5, -0.25, 0.75, 5.25, 3, 0.75, 5.5, 2.5, 0.75, 3.5, -0.25, 0.75, 8, -1, 0.75, 8.25, -1, 0.75, 10, 2.25, 0.75, 10, 7.75, 0.75, 5.5, 9.25, 0.75, 3.75, 8.75, 0.75, 3.5, 6, 0.75, 2.5, 4.5, 0.75, 5.5, 4.75, 0.75, 6, 1.25, 0.75, -0.5, 2.25, 0.75, 2.5, 5, 0.75, 2.25, 3, 0.75, 7.5, -6, 0.75, 9.25, -5.75, 0.75, 4, -99.75, 0.75, 10.5, -6, 0.75, 10.5, 16.25, 0.75, 4.5, 16.25, 0.75, 9, 16.75, 0.75, 9.25, 99.75, 0.75, 10.5, 16.75, 0.75, 4.25, 16.75, 0.75, 10.5, -1.5, 0.75, 5.25, -2, 0.75, 3.75, -4.75, 0.75, 4.5, -5.5, 0.75, 4.5, -5, 0.75, 9, -1.5, 0.75, 8, -2, 0.75, 10, -2.25, 0.75, 10.5, -4.75, 0.75, 10.5, 12.25, 0.75, 3.75, 12.25, 0.75, 5, 12.75, 0.75, 5.25, 13.25, 0.75, 3.75, 15.75, 0.75, 15, 16, 0.75, 12.25, 15.5, 0.75, 12, 12.75, 0.75, 8, 12.25, 0.75, 8.25, 12.25, 0.75, 10, 13.5, 0.75, 10.25, 15.5, 0.75, 9.25, 15.5, 0.75, 4.25, 11.5, 0.75, 13.75, 11.5, 0.75, 15, 13.25, 0.75, 15.25, 13.25, 0.75, 11.25, 10.5, 0.75, 11.25, 10.5, 0.75, 13.5, 11.5, 0.75, 5.25, 11.5, 0.75, 8, 9, 0.75, 10, 8.25, 0.75, 5.75, 8, 0.75, 7.5, 2.5, 0.75, 10.75, 5, 0.75, 11.25, 5.25, 0.75, 10.75, 6, 0.75, 10.75, 6.25, 0.75, 11.25, 8.75, 0.75, 10.75, 3.25, 3.75, 6, 3.25, 3.75, 7, 4.25, 3.75, 7, 4.25, 3.75, 6, 6.75, 3.75, 6, 6.75, 3.75, 7, 7.75, 3.75, 7, 7.75, 3.75, 6, 3.5, 0.75, 6.25, 3.5, 0.75, 6.75, 4, 0.75, 6.75, 4, 0.75, 6.25, -4.75, 0.75, 15.25, -5.25, 0.75, 12.25, -6, 0.75, 12, -99.75, 0.75, 15.75, -4.75, 0.75, 15.75, -0.75, 0.75, 17.5, 1, 0.75, 17.5, 1, 0.75, 15.5, -0.5, 0.75, 15.25, -2, 0.75, 16.25, -4.75, 0.75, 12, -2, 0.75, 15, -0.5, 0.75, 13.75, -2, 0.75, 11.25, 0.5, 0.75, 13.5, 0.5, 0.75, 11.25, 16.75, 0.75, 12, 16.25, 0.75, 15.75, 99.75, 0.75, 15.75, 5, 0.75, 18.25, 5.75, 0.75, 18.25, 5.75, 0.75, 17.75, 4.75, 0.75, 17.5, 5.75, 0.75, 15.5, 1.5, 0.75, 13.75, 2.25, 0.75, 11.25, 5, 0.75, 15.25, 1.5, 0.75, 15.25, 11.25, 0.75, 15.5, 11.75, 0.75, 17.75, 13.5, 0.75, 16.25, 9.5, 0.75, 13.75, 9, 0.75, 11.25, 6.25, 0.75, 15.25, 9.5, 0.75, 15.25, 0, 3.75, 14, 0, 3.75, 15, 1, 3.75, 15, 1, 3.75, 14, 10, 3.75, 14, 10, 3.75, 15, 11, 3.75, 15, 11, 3.75, 14, 0.25, 0.75, 14.25, 0.25, 0.75, 14.75, 0.75, 0.75, 14.75, 0.75, 0.75, 14.25, 10.25, 0.75, 14.25, 10.25, 0.75, 14.75, 10.75, 0.75, 14.75, 10.75, 0.75, 14.25, -1, 0.75, 18.5, -4.5, 0.75, 16.25, -0.5, 0.75, 99.75, -0.5, 0.75, 18.75, -99.75, 0.75, 99.75, 11.75, 0.75, 18.5, 16, 0.75, 16.25, 11.25, 0.75, 99.75, 11.25, 0.75, 18.75, 99.75, 0.75, 99.75, 6, 0.75, 18.75, 4.75, 0.75, 18.75)
@@ -46,6 +47,11 @@ fog_light_color = Color(0.60784316, 0.37014416, 0.3656091, 1)
 fog_sun_scatter = 0.9
 fog_sky_affect = 0.0
 volumetric_fog_density = 0.3357
+
+[sub_resource type="Resource" id="Resource_47pas"]
+script = ExtResource("14_47pas")
+scene = ExtResource("6_hs6j3")
+metadata/_custom_type_script = "uid://bg1lf6k5nurf7"
 
 [node name="Zone01Test" type="Node3D" unique_id=511043685]
 
@@ -166,27 +172,6 @@ sfx_heal = ExtResource("13_1u2tf")
 [node name="TargetDummy" parent="." unique_id=1460145919 instance=ExtResource("3_3ny5e")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9634795, 1.6975098, -1.8130188)
 
-[node name="SquadAlpha" type="Node" parent="." unique_id=1757872970]
-script = ExtResource("5_bcf4f")
-
-[node name="EnemyBot" parent="SquadAlpha" unique_id=460729896 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -1.3751135, 1.6975887, -10.633581)
-
-[node name="EnemyBot3" parent="SquadAlpha" unique_id=1162097692 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 0.99387074, 1.6975887, -10.633581)
-
-[node name="EnemyBot5" parent="SquadAlpha" unique_id=1632587816 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, -2.5721574, 1.6975887, -6.147468)
-
-[node name="EnemyBot6" parent="SquadAlpha" unique_id=1384964075 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(0.9976264, 0, -0.068860084, 0, 1, 0, 0.068860084, 0, 0.9976264, 1.3222399, 1.6975887, -3.581266)
-
-[node name="EnemyBot2" parent="SquadAlpha" unique_id=916788801 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1564043, 1.6975887, 1.6316671)
-
-[node name="EnemyBot4" parent="SquadAlpha" unique_id=1115478494 instance=ExtResource("6_hs6j3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.128238, 1.6975887, -1.6891537)
-
 [node name="PickupItem3" parent="." unique_id=270534888 instance=ExtResource("10_bkxs7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.0260448, 1.6975884, -5.1734514)
 item_data = ExtResource("12_ih3jt")
@@ -204,3 +189,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.86554, 1.6975884, -14.05197
 item_data = ExtResource("14_ldljc")
 amount = 30
 sfx_pickup = ExtResource("12_cboyj")
+
+[node name="EnemySpawner" type="Node3D" parent="." unique_id=1776075585]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7041807, 1.9641657, -3.68604)
+script = ExtResource("15_ldljc")
+enemy_pool = Array[ExtResource("14_47pas")]([SubResource("Resource_47pas")])
+metadata/_custom_type_script = "uid://crcdlaqlsdb8i"
