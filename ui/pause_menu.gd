@@ -14,8 +14,16 @@ func _ready() -> void:
 	settings_btn.pressed.connect(func(): settings_panel.visible = true)
 	menu_btn.pressed.connect(_on_main_menu)
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
+		var inv_ui := get_tree().get_first_node_in_group("inventory_ui")
+		if inv_ui and inv_ui.has_node("PanelContainer") and inv_ui.get_node("PanelContainer").visible:
+			inv_ui.get_node("PanelContainer").visible = false
+			Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			get_viewport().set_input_as_handled()
+			return
+
+		get_viewport().set_input_as_handled()
 		if visible:
 			close_menu()
 		else:
@@ -31,15 +39,6 @@ func close_menu() -> void:
 	visible = false
 	get_tree().paused = false
 	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
-	
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		print("PAUSE KEY PRESSED | visible was: ", visible)
-		get_viewport().set_input_as_handled()
-		if visible:
-			close_menu()
-		else:
-			open_menu()
 
 func _on_main_menu() -> void:
 	get_tree().paused = false

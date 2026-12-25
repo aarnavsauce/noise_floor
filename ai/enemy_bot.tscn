@@ -72,6 +72,7 @@ radius = 0.23
 collision_layer = 8
 script = ExtResource("1_ehgjd")
 bullet_scene = ExtResource("2_inb4t")
+bullet_damage = 12.0
 sfx_fire = ExtResource("3_27id6")
 sfx_alert = ExtResource("4_j30s5")
 sfx_reload = ExtResource("5_27id6")

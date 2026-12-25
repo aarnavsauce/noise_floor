@@ -14,15 +14,18 @@ extends Node3D
 @export var require_no_los: bool = true       # Even if out of cone, check wall obstruction
 @export var check_interval: float = 0.5       # How often to check spawn conditions (seconds)
 
-@export_group("Respawn")
-@export var respawn_when_cleared: bool = false
-@export var respawn_delay: float = 45.0
+@export_group("Respawn & Save Sync")
+@export var respawn_when_cleared: bool = true
+@export var spawner_id: String = ""           # Leave blank to auto-use node name
+@export var respawn_cooldown_sec: float = 300.0 # 5 minutes (shared with LootChest)
 
 var _has_spawned: bool = false
 var _spawned_bots: Array[EnemyBot] = []
 var _check_timer: float = 0.0
-var _respawn_timer: float = 0.0
 var _player: Node3D = null
+
+func _get_key() -> String:
+	return "spawner_" + (spawner_id if spawner_id != "" else name)
 
 func _ready() -> void:
 	_player = get_tree().get_first_node_in_group("player") as Node3D
@@ -54,6 +57,10 @@ func _can_spawn_now() -> bool:
 	if enemy_pool.is_empty() or total_budget <= 0:
 		return false
 
+	# Respect persistent world cooldown across reloads/saves
+	if SaveManager.is_on_cooldown(_get_key()):
+		return false
+
 	var dist := global_position.distance_to(_player.global_position)
 	if dist < min_spawn_distance or dist > max_spawn_distance:
 		return false
@@ -68,7 +75,6 @@ func _can_spawn_now() -> bool:
 		if in_view_cone:
 			if not require_no_los:
 				return false
-			# If a wall blocks the player's view, it's still safe to spawn
 			var space := get_world_3d().direct_space_state
 			var ray_from := cam.global_position
 			var ray_to := global_position + Vector3.UP * 1.2
@@ -88,7 +94,6 @@ func _spawn_squad() -> void:
 	var nav_map := get_world_3d().navigation_map
 
 	while remaining_budget > 0:
-		# Filter to enemy types we can still afford
 		var affordable: Array[EnemySpawnData] = []
 		var total_weight := 0.0
 		for entry in enemy_pool:
@@ -102,7 +107,6 @@ func _spawn_squad() -> void:
 		var picked := _pick_weighted(affordable, total_weight)
 		remaining_budget -= picked.cost
 
-		# Pick a spread-out spot snapped to the NavMesh
 		var offset := Vector3(randf_range(-spawn_radius, spawn_radius), 0.0, randf_range(-spawn_radius, spawn_radius))
 		var spawn_pos := global_position + offset
 		if NavigationServer3D.map_get_iteration_id(nav_map) != 0:
@@ -129,13 +133,8 @@ func _pick_weighted(entries: Array[EnemySpawnData], total_weight: float) -> Enem
 			return entry
 	return entries.back()
 
-func _handle_respawn(delta: float) -> void:
-	# Clean out dead/freed bots
+func _handle_respawn(_delta: float) -> void:
 	_spawned_bots = _spawned_bots.filter(func(b): return is_instance_valid(b) and b.health.current_health > 0.0)
 	if _spawned_bots.is_empty():
-		_respawn_timer += delta
-		if _respawn_timer >= respawn_delay:
-			_respawn_timer = 0.0
-			_has_spawned = false
-	else:
-		_respawn_timer = 0.0
+		SaveManager.start_cooldown(_get_key(), respawn_cooldown_sec)
+		_has_spawned = false

@@ -1,0 +1,45 @@
+[gd_scene format=3 uid="uid://cx3yqsee613ft"]
+
+[ext_resource type="Script" uid="uid://b0o322rpqdysn" path="res://items/loot_chest.gd" id="1_nlm8k"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_tf8g3"]
+size = Vector3(0.9, 0.5, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6dyg1"]
+albedo_color = Color(0.43359375, 0.11472321, 0.13090476, 1)
+emission_enabled = true
+emission = Color(0.28515625, 0.15090655, 0.08359419, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_nlm8k"]
+size = Vector3(2.2, 1.5, 2.2)
+
+[node name="LootChest" type="Area3D" unique_id=1382985942]
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_nlm8k")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=32455864]
+mesh = SubResource("BoxMesh_tf8g3")
+surface_material_override/0 = SubResource("StandardMaterial3D_6dyg1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=380747039]
+shape = SubResource("BoxShape3D_nlm8k")
+
+[node name="PromptLayer" type="CanvasLayer" parent="." unique_id=60340493]
+layer = 5
+
+[node name="PromptLabel" type="Label" parent="PromptLayer" unique_id=1499463486]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -57.0
+offset_top = 73.5
+offset_right = 57.0
+offset_bottom = 96.5
+grow_horizontal = 2
+grow_vertical = 2
+text = "Press F to Loot"
+
+[node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=696723925]

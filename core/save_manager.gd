@@ -11,13 +11,38 @@ var mouse_sensitivity: float = 0.0022
 var master_volume: float = 1.0
 var is_fullscreen: bool = false
 
+var world_timers: Dictionary = {} # { "chest_1": unix_ready_time, "spawner_courtyard": unix_ready_time }
+
 var _items_by_id: Dictionary = {}
 
 func _ready() -> void:
 	for item in item_database:
 		if item and item.id != "":
 			_items_by_id[item.id] = item
+	_scan_items_dir("res://items/resources")
 	load_settings()
+
+func _scan_items_dir(path: String) -> void:
+	var dir := DirAccess.open(path)
+	if not dir:
+		push_warning("SaveManager: Could not open " + path)
+		return
+	dir.list_dir_begin()
+	var file_name := dir.get_next()
+	while file_name != "":
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
+			var res := load(path.path_join(file_name)) as ItemData
+			if res and res.id != "":
+				_items_by_id[res.id] = res
+		file_name = dir.get_next()
+	dir.list_dir_end()
+	
+func is_on_cooldown(key: String) -> bool:
+	var ready_at: float = float(world_timers.get(key, 0.0))
+	return Time.get_unix_time_from_system() < ready_at
+
+func start_cooldown(key: String, duration_sec: float) -> void:
+	world_timers[key] = Time.get_unix_time_from_system() + duration_sec
 
 func has_save() -> bool:
 	return FileAccess.file_exists(SAVE_PATH)
@@ -59,14 +84,20 @@ func save_game(player: Node) -> bool:
 		"rot_y": player.rotation.y,
 		"hp": hc.current_health if hc else 100.0,
 		"inventory": inv_data,
-		"weapons": ammo_data
+		"weapons": ammo_data,
+		"world_timers": world_timers
 	}
 
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	if not file:
 		return false
 	file.store_string(JSON.stringify(data))
+	
+	file.flush()
+	print("SAVING TO: ", ProjectSettings.globalize_path(SAVE_PATH), " | pos: ", data.get("pos"))
+	
 	return true
+	
 
 func apply_save_to_player(player: Node) -> bool:
 	if not has_save() or not player:
@@ -77,6 +108,10 @@ func apply_save_to_player(player: Node) -> bool:
 	var parsed = JSON.parse_string(file.get_as_text())
 	if typeof(parsed) != TYPE_DICTIONARY:
 		return false
+		
+	# 0. World Timer
+	if parsed.has("world_timers") and typeof(parsed["world_timers"]) == TYPE_DICTIONARY:
+		world_timers = parsed["world_timers"]
 
 	# 1. Position & rotation
 	if parsed.has("pos") and parsed["pos"].size() == 3:
@@ -89,6 +124,8 @@ func apply_save_to_player(player: Node) -> bool:
 	var hc := player.get_node_or_null("HealthComponent") as HealthComponent
 	if hc and parsed.has("hp"):
 		hc.current_health = float(parsed["hp"])
+		if "_last_health" in player:
+			player._last_health = hc.current_health
 		hc.health_changed.emit(hc.current_health, hc.max_health)
 
 	# 3. Inventory (clear starting items first so we don't duplicate ammo)
@@ -118,6 +155,9 @@ func apply_save_to_player(player: Node) -> bool:
 			wm.ammo_changed.emit(wm.current_ammo, wm._get_inventory_ammo(wm.weapon_data), false)
 
 	pending_load = false
+	
+	print("LOADING FROM: ", ProjectSettings.globalize_path(SAVE_PATH), " | pos: ", parsed.get("pos"))
+	
 	return true
 
 # --- Settings ---

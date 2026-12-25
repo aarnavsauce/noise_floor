@@ -4,10 +4,10 @@
 [ext_resource type="PackedScene" uid="uid://c3e8788lsdx0g" path="res://world/props/cover_node.tscn" id="2_81lm8"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_81lm8"]
-size = Vector3(1.9227295, 0.8544922, 1.3747559)
+size = Vector3(1.6303406, 0.8544922, 1.1898804)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_aie7r"]
-size = Vector3(1.9227295, 0.04989624, 0.8079834)
+size = Vector3(1.6903992, 0.04989624, 0.72576904)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_uwbeq"]
 size = Vector3(0.082733154, 2.145275, 2.8938904)
@@ -20,11 +20,11 @@ size = Vector3(0.082733154, 2.145275, 3.974205)
 [node name="corral_bin" parent="." unique_id=171110654 instance=ExtResource("1_dyqfd")]
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=698880003]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015075684, 0.4411378, -0.006225586)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0076141357, 0.4411378, 0.08621216)
 shape = SubResource("BoxShape3D_81lm8")
 
 [node name="CollisionShape3D2" type="CollisionShape3D" parent="." unique_id=438777830]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.015075684, 1.4756684, -0.28961182)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0015106201, 1.4756684, -0.24850464)
 shape = SubResource("BoxShape3D_aie7r")
 
 [node name="CollisionShape3D3" type="CollisionShape3D" parent="." unique_id=710619868]

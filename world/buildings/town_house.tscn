@@ -27,16 +27,16 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 0.84, 0, -1, 0, -4.371139e-08, -
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 0.84, 0, -1, 0, -4.371139e-08, 6.59779, 0, -0.27331543)
 
 [node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("1_26rv1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.178364, 0.054158926, 5.754476)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.178364, 0.054158926, 6.6465383)
 
 [node name="CoverNode2" parent="." unique_id=604538493 instance=ExtResource("1_26rv1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.128307, 0.054158926, 5.754476)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.128307, 0.054158926, 6.6465383)
 
 [node name="CoverNode5" parent="." unique_id=256520224 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.881414, 0.054158926, -6.0463443)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -8.881414, 0.054158926, -6.70962)
 
 [node name="CoverNode6" parent="." unique_id=1805342410 instance=ExtResource("1_26rv1")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.304007, 0.054158926, -6.0463433)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 9.304007, 0.054158926, -6.709619)
 
 [node name="CoverNode3" parent="." unique_id=64152909 instance=ExtResource("1_26rv1")]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 10.864282, 0.054158926, -4.2925677)

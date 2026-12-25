@@ -23,7 +23,8 @@ extends CharacterBody3D
 @onready var lean_cast: RayCast3D = $HeadPivot/LeanCast
 @onready var collision_shape: CollisionShape3D = $CollisionShape3D
 @onready var health: HealthComponent = $HealthComponent
-@onready var health_label: Label = $HUD/HealthLabel
+#@onready var health_label: Label = $HUD/HealthLabel
+@onready var health_bar: ProgressBar = $HUD/HealthBar
 @onready var death_screen: ColorRect = $DeathCanvasLayer/DeathScreen
 #@onready var restart_button: Button = $DeathCanvasLayer/DeathScreen/VBoxContainer/RestartButton
 @onready var ammo_label: Label = $HUD/AmmoLabel
@@ -268,16 +269,24 @@ func _on_health_changed(current: float, max_hp: float) -> void:
 		_damage_flash_alpha = clampf(_damage_flash_alpha + 0.35 + ratio * 0.6, 0.0, 0.75)
 		_trauma = clampf(_trauma + 0.45 + ratio * 0.7, 0.0, 1.0)
 	_last_health = current
+	
+	if health_bar:
+		health_bar.max_value = max_hp
+		health_bar.value = current
 
-	if health_label:
-		health_label.text = "HP: %d" % int(ceilf(current))
+	#if health_label:
+	#	health_label.text = "HP: %d" % int(ceilf(current))
 
 func _on_died() -> void:
 	death_screen.visible = true
+	_can_restart = false
+
 	if load_save_btn:
 		load_save_btn.visible = SaveManager.has_save()
 		load_save_btn.disabled = true
-	_can_restart = false
+	if main_menu_btn:
+		main_menu_btn.disabled = true
+
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	get_tree().paused = true
 
@@ -286,6 +295,8 @@ func _on_died() -> void:
 		_can_restart = true
 		if load_save_btn:
 			load_save_btn.disabled = false
+		if main_menu_btn:
+			main_menu_btn.disabled = false
 			
 func _on_load_save_pressed() -> void:
 	if not _can_restart:
@@ -297,6 +308,9 @@ func _on_load_save_pressed() -> void:
 	get_tree().call_deferred("reload_current_scene")
 
 func _on_main_menu_pressed() -> void:
+	if not _can_restart:
+		return
+	_can_restart = false
 	get_tree().paused = false
 	get_tree().change_scene_to_file("res://ui/main_menu.tscn")
 

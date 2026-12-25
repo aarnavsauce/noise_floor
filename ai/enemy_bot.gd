@@ -17,6 +17,7 @@ enum State { PATROL, INVESTIGATE, ENGAGE_COVER, PEEK_AND_FIRE, RELOAD_COVER, AMB
 @export var mag_size: int = 12
 @export var reload_time: float = 2.1
 @export var jump_velocity: float = 6.6 # Matches your player's 1.0m clearance
+@export var max_active_shooters: int = 2 # Only the N closest bots with LOS fire at once
 
 @export_group("Alert & Patrol")
 @export var max_squad_wander_radius: float = 12.0
@@ -797,15 +798,47 @@ func _state_peek_and_fire(delta: float) -> void:
 	if _is_peeking:
 		_handle_burst_fire(threat, delta)
 		
+func _is_allowed_to_shoot() -> bool:
+	if not _player or not _sees_player_this_frame:
+		return false
+	# Always let a desperate bot (<35% HP) or point-blank rusher shoot
+	if _is_desperate():
+		return true
+
+	var my_dist_sq := global_position.distance_squared_to(_player.global_position)
+	var closer_shooters := 0
+
+	for node: Node in get_tree().get_nodes_in_group("enemies"):
+		var other := node as EnemyBot
+		if not other or other == self or other.health.current_health <= 0.0:
+			continue
+		if not other._sees_player_this_frame:
+			continue
+		if other.current_state != State.PEEK_AND_FIRE:
+			continue
+		if other.global_position.distance_squared_to(_player.global_position) < my_dist_sq:
+			closer_shooters += 1
+			if closer_shooters >= max_active_shooters:
+				return false
+
+	return true
+		
 func _handle_burst_fire(threat: Vector3, delta: float) -> void:
 	if not _sees_player_this_frame:
 		return
+
+	# Hold fire if enough closer squadmates already have a firing lane
+	if not _is_allowed_to_shoot():
+		_burst_remaining = 0
+		_burst_cooldown = maxf(_burst_cooldown, reaction_delay * 0.6)
+		return
+
 	var offscreen_mult := 1.0 if _is_in_player_view() else 2.2
 
 	if _burst_remaining <= 0:
 		_burst_cooldown -= delta
 		if _burst_cooldown <= 0.0:
-			_burst_remaining = 3 if _is_in_player_view() else 1 # Single warning shot when off-screen
+			_burst_remaining = 3 if _is_in_player_view() else 1
 			_is_first_burst_shot = true
 			_burst_cooldown = reaction_delay * offscreen_mult
 		return
@@ -1234,7 +1267,7 @@ func _state_investigate(delta: float) -> void:
 
 	# Only re-enter combat if we actually have direct eyes on the player AND full suspicion
 	if _sees_player_this_frame and _suspicion >= 1.0:
-		if blackboard and blackboard.primary_engager == self:
+		if (blackboard and blackboard.primary_engager == self) or _should_rush():
 			_enter_state(State.PEEK_AND_FIRE)
 		else:
 			_enter_state(State.ENGAGE_COVER)
@@ -1378,16 +1411,23 @@ func _drop_loot() -> void:
 		return
 	if randf() > drop_chance:
 		return
+
 	var chosen: ItemData = loot_table.pick_random()
+	if not chosen:
+		return
+
+	# Extra gate so medkits don't flood your inventory
+	if chosen.type == ItemData.Type.CONSUMABLE and randf() > 0.25:
+		return
+
 	var drop := pickup_scene.instantiate() as WorldPickup
-	if not drop or not chosen:
+	if not drop:
 		return
 
 	drop.item = chosen
-	drop.quantity = randi_range(4, 12) if chosen.type == ItemData.Type.AMMO else 1
+	drop.quantity = randi_range(3, 8) if chosen.type == ItemData.Type.AMMO else 1
 	get_tree().current_scene.add_child(drop)
 	drop.global_position = global_position + Vector3.UP * 0.12
-
 func _on_died() -> void:
 	if current_cover:
 		current_cover.release(self)

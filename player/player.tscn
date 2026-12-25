@@ -21,6 +21,12 @@
 radius = 0.4
 height = 1.8
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_pwt67"]
+bg_color = Color(0.101960786, 0.101960786, 0.101960786, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ruvpd"]
+bg_color = Color(0.82421875, 0.0761057, 0.24366052, 1)
+
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_yllr7"]
 shader = ExtResource("10_ebec5")
 shader_parameter/color_levels = 4.0
@@ -91,6 +97,7 @@ mouse_filter = 2
 script = ExtResource("5_qjkh3")
 
 [node name="HealthLabel" type="Label" parent="HUD" unique_id=358656262]
+visible = false
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
@@ -151,6 +158,18 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.92947316, 0.3133042, 0.24780053, 0)
+
+[node name="HealthBar" type="ProgressBar" parent="HUD" unique_id=122004116]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -15.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/background = SubResource("StyleBoxFlat_pwt67")
+theme_override_styles/fill = SubResource("StyleBoxFlat_ruvpd")
+show_percentage = false
 
 [node name="DeathCanvasLayer" type="CanvasLayer" parent="." unique_id=1067889988]
 layer = 3

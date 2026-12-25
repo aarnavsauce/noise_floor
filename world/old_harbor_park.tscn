@@ -727,15 +727,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.88074, 4.1500115, 99.0772
 
 [node name="100FrontRow" parent="NavigationRegion3D" unique_id=942037106 instance=ExtResource("12_j3ovx")]
 
-[node name="EnemySpawner1" type="Node3D" parent="NavigationRegion3D/100FrontRow" unique_id=1275969569]
+[node name="EnemySpawner100Row" type="Node3D" parent="NavigationRegion3D/100FrontRow" unique_id=1275969569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.422325, 4.1041813, 82.38463)
 script = ExtResource("16_j3ovx")
+total_budget = 4
 enemy_pool = Array[ExtResource("17_w00qy")]([SubResource("Resource_j3ovx")])
 spawn_radius = 3.0
 min_spawn_distance = 12.0
 max_spawn_distance = 85.0
 check_interval = 0.25
-respawn_when_cleared = true
 
 [node name="100Backside" type="Node3D" parent="NavigationRegion3D" unique_id=550825954]
 
@@ -887,7 +887,7 @@ transform = Transform3D(0.054590583, 0, 0.9985088, 0, 1, 0, -0.9985088, 0, 0.054
 transform = Transform3D(0.09313157, 0, 0.9956538, 0, 1, 0, -0.9956538, 0, 0.09313157, 154.23253, 4.050003, 144.07782)
 
 [node name="SavePoint" parent="NavigationRegion3D" unique_id=2123211009 instance=ExtResource("16_ov1m7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.04102, 4.104183, 83.10721)
+transform = Transform3D(0.93846166, 0, 0.3453835, 0, 1, 0, -0.3453835, 0, 0.93846166, 122.35127, 4.104183, 94.93985)
 
 [node name="SavePoint2" parent="NavigationRegion3D" unique_id=757780416 instance=ExtResource("16_ov1m7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.868359, 4.07296, 154.92612)
@@ -926,7 +926,6 @@ parameters/looping = true
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=1004447044]
 stream = ExtResource("22_atwxy")
 volume_db = -8.0
-autoplay = true
 
 [node name="chevy_express" parent="." unique_id=1060852479 instance=ExtResource("23_26i0b")]
 transform = Transform3D(-0.39535275, 0, 0.91852933, 0, 1, 0, -0.91852933, 0, -0.39535275, 161.29324, 3.9429731, 90.754234)

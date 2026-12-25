@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var grid: GridContainer = $PanelContainer/GridContainer
 
 func _ready() -> void:
+	add_to_group("inventory_ui")
 	panel.visible = false
 	if inventory:
 		inventory.inventory_changed.connect(_refresh)
@@ -12,7 +13,10 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inventory"):
+		if get_tree().paused:
+			return
 		toggle()
+		get_viewport().set_input_as_handled()
 
 func toggle() -> void:
 	panel.visible = not panel.visible

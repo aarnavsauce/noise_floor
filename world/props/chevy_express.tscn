@@ -22,25 +22,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0031738281, 1.8674328, -0.8
 shape = SubResource("BoxShape3D_fmxyv")
 
 [node name="CoverNode" parent="." unique_id=1650325810 instance=ExtResource("2_acveo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5948578, 0, 3.3319888)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5948578, 0, 3.8237758)
 
 [node name="CoverNode2" parent="." unique_id=376689025 instance=ExtResource("2_acveo")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65743506, 0, 3.3319888)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.65743506, 0, 3.8237758)
 
 [node name="CoverNode3" parent="." unique_id=1104688443 instance=ExtResource("2_acveo")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.9241028, -2.3841858e-07, 1.8450463)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.3358867, -2.3841858e-07, 1.8450463)
 
 [node name="CoverNode4" parent="." unique_id=1436377252 instance=ExtResource("2_acveo")]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -1.934825, 0, -2.105483)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -2.3466089, 0, -2.105483)
 
 [node name="CoverNode5" parent="." unique_id=49274817 instance=ExtResource("2_acveo")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.78958464, 0, -3.3658488)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -0.78958464, 0, -3.6979566)
 
 [node name="CoverNode6" parent="." unique_id=1863081325 instance=ExtResource("2_acveo")]
-transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.86544156, 1.1920929e-07, -3.2589333)
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, 0.86544156, 1.1920929e-07, -3.591041)
 
 [node name="CoverNode7" parent="." unique_id=1686958708 instance=ExtResource("2_acveo")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 1.80698, 1.1920929e-07, -2.1180882)
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 2.3699365, 1.1920929e-07, -2.1180882)
 
 [node name="CoverNode8" parent="." unique_id=1470721949 instance=ExtResource("2_acveo")]
-transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 1.825266, 1.1920929e-07, 1.889086)
+transform = Transform3D(1.3113416e-07, 0, 1, 0, 1, 0, -1, 0, 1.3113416e-07, 2.3882222, 1.1920929e-07, 1.889086)
