@@ -107,7 +107,9 @@ func _spawn_squad() -> void:
 		var picked := _pick_weighted(affordable, total_weight)
 		remaining_budget -= picked.cost
 
-		var offset := Vector3(randf_range(-spawn_radius, spawn_radius), 0.0, randf_range(-spawn_radius, spawn_radius))
+		var angle := randf() * TAU
+		var dist := randf_range(0.0, spawn_radius)
+		var offset := Vector3(cos(angle) * dist, 0.0, sin(angle) * dist)
 		var spawn_pos := global_position + offset
 		if NavigationServer3D.map_get_iteration_id(nav_map) != 0:
 			var snapped := NavigationServer3D.map_get_closest_point(nav_map, spawn_pos)

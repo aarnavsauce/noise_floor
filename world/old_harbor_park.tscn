@@ -26,8 +26,9 @@
 [ext_resource type="Script" uid="uid://bigp0i50755cy" path="res://audio/audio_path.gd" id="19_8boxl"]
 [ext_resource type="AudioStream" uid="uid://brkwxrtmmyrgc" path="res://audio/sounds/the bay.mp3" id="19_pn13i"]
 [ext_resource type="PackedScene" uid="uid://247vu14bbpjr" path="res://world/props/gazebostop.tscn" id="20_ov1m7"]
-[ext_resource type="AudioStream" uid="uid://bqrfejh7q6sji" path="res://audio/sounds/caves of echno.ogg" id="22_atwxy"]
 [ext_resource type="PackedScene" uid="uid://ojevilqgu7gn" path="res://world/props/chevy_express.tscn" id="23_26i0b"]
+[ext_resource type="AudioStream" uid="uid://ce08unj2b6lgj" path="res://audio/sounds/coe_ocean.ogg" id="26_7ld4p"]
+[ext_resource type="AudioStream" uid="uid://dkki15r8yug75" path="res://audio/sounds/freesound_community-bird-song-dawn-chorus-53470.ogg" id="29_banm4"]
 
 [sub_resource type="PlaneMesh" id="PlaneMesh_be8ea"]
 size = Vector2(600, 600)
@@ -732,7 +733,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 106.422325, 4.1041813, 82.384
 script = ExtResource("16_j3ovx")
 total_budget = 4
 enemy_pool = Array[ExtResource("17_w00qy")]([SubResource("Resource_j3ovx")])
-spawn_radius = 3.0
+spawn_radius = 8.0
 min_spawn_distance = 12.0
 max_spawn_distance = 85.0
 check_interval = 0.25
@@ -924,11 +925,16 @@ attenuation_filter_db = -15.0
 parameters/looping = true
 
 [node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=1004447044]
-stream = ExtResource("22_atwxy")
+stream = ExtResource("26_7ld4p")
 volume_db = -8.0
+autoplay = true
 
 [node name="chevy_express" parent="." unique_id=1060852479 instance=ExtResource("23_26i0b")]
 transform = Transform3D(-0.39535275, 0, 0.91852933, 0, 1, 0, -0.91852933, 0, -0.39535275, 161.29324, 3.9429731, 90.754234)
 
 [node name="BoxTruck" parent="." unique_id=1277569127 instance=ExtResource("18_26i0b")]
 transform = Transform3D(-0.40434077, 0, 0.9146084, 0, 1, 0, -0.9146084, 0, -0.40434077, 158.23088, 4.1229367, 84.99224)
+
+[node name="BirdSong" type="AudioStreamPlayer2D" parent="." unique_id=497974098]
+stream = ExtResource("29_banm4")
+autoplay = true

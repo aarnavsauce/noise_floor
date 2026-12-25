@@ -8,7 +8,7 @@
 [resource]
 script = ExtResource("1_f1n8n")
 weapon_name = "Pistol"
-damage = 28.0
+damage = 18.0
 magazine_size = 12
 sfx_fire = ExtResource("2_wsttc")
 sfx_reload = ExtResource("3_rosya")

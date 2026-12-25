@@ -30,10 +30,12 @@ func _scan_items_dir(path: String) -> void:
 	dir.list_dir_begin()
 	var file_name := dir.get_next()
 	while file_name != "":
-		if not dir.current_is_dir() and file_name.ends_with(".tres"):
-			var res := load(path.path_join(file_name)) as ItemData
-			if res and res.id != "":
-				_items_by_id[res.id] = res
+		if not dir.current_is_dir():
+			var clean_name := file_name.trim_suffix(".remap")
+			if clean_name.ends_with(".tres"):
+				var res := load(path.path_join(clean_name)) as ItemData
+				if res and res.id != "":
+					_items_by_id[res.id] = res
 		file_name = dir.get_next()
 	dir.list_dir_end()
 	
