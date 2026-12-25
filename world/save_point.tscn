@@ -2,27 +2,18 @@
 
 [ext_resource type="Script" uid="uid://cya05dr5fpgy8" path="res://world/save_point.gd" id="1_x8elm"]
 [ext_resource type="AudioStream" uid="uid://ckal0csig7ln5" path="res://audio/enemy/alert_bark.wav" id="1_xrqqa"]
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xrqqa"]
-albedo_color = Color(1, 0.9529412, 0, 1)
-emission_enabled = true
-emission = Color(1, 0.9529412, 0, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_x8elm"]
-size = Vector3(1, 0.25, 1)
+[ext_resource type="PackedScene" uid="uid://bp3op3bduey3b" path="res://world/props/glbs/payphone.glb" id="3_h81ol"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_n2b0g"]
-radius = 1.0
+radius = 1.5
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_h81ol"]
+size = Vector3(0.37731934, 1.7368774, 0.52197266)
 
 [node name="SavePoint" type="Area3D" unique_id=2040771404]
 collision_layer = 0
 collision_mask = 2
 script = ExtResource("1_x8elm")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1673534869]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.13474834, 0)
-material_override = SubResource("StandardMaterial3D_xrqqa")
-mesh = SubResource("BoxMesh_x8elm")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1580281741]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.76628315, 0)
@@ -50,3 +41,18 @@ text = "Press F to Save"
 [node name="SaveSFX" type="AudioStreamPlayer" parent="." unique_id=1076351867]
 stream = ExtResource("1_xrqqa")
 volume_db = -6.0
+
+[node name="payphone" parent="." unique_id=1361806710 instance=ExtResource("3_h81ol")]
+
+[node name="OmniLight3D" type="OmniLight3D" parent="." unique_id=862216750]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1441386, 0)
+light_color = Color(1, 0.7328234, 0.44262314, 1)
+light_energy = 1.2
+omni_range = 3.0
+
+[node name="StaticBody3D" type="StaticBody3D" parent="." unique_id=1553700379]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="StaticBody3D" unique_id=1999800761]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0006713867, 0.8680115, 0.0012207031)
+shape = SubResource("BoxShape3D_h81ol")

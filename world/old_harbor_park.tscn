@@ -723,7 +723,7 @@ transform = Transform3D(0.9285769, 0, -0.37114006, 0, 1, 0, 0.37114006, 0, 0.928
 transform = Transform3D(-0.91903865, 0, -0.39416733, 0, 1, 0, 0.39416733, 0, -0.91903865, 209.38206, 4.0000114, 106.11265)
 
 [node name="SavePoint" parent="NavigationRegion3D/100GazeboZone" unique_id=2040771404 instance=ExtResource("16_ov1m7")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 208.88074, 4.1500115, 99.07729)
+transform = Transform3D(-0.9659258, 0, 0.25881913, 0, 1, 0, -0.25881913, 0, -0.9659258, 210.01309, 4.1500115, 99.09062)
 
 [node name="100FrontRow" parent="NavigationRegion3D" unique_id=942037106 instance=ExtResource("12_j3ovx")]
 
@@ -887,7 +887,7 @@ transform = Transform3D(0.054590583, 0, 0.9985088, 0, 1, 0, -0.9985088, 0, 0.054
 transform = Transform3D(0.09313157, 0, 0.9956538, 0, 1, 0, -0.9956538, 0, 0.09313157, 154.23253, 4.050003, 144.07782)
 
 [node name="SavePoint" parent="NavigationRegion3D" unique_id=2123211009 instance=ExtResource("16_ov1m7")]
-transform = Transform3D(0.93846166, 0, 0.3453835, 0, 1, 0, -0.3453835, 0, 0.93846166, 122.35127, 4.104183, 94.93985)
+transform = Transform3D(0.34538347, 0, -0.93846166, 0, 1, 0, 0.93846166, 0, 0.34538347, 122.35127, 4.104183, 94.93985)
 
 [node name="SavePoint2" parent="NavigationRegion3D" unique_id=757780416 instance=ExtResource("16_ov1m7")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.868359, 4.07296, 154.92612)

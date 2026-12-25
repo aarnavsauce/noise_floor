@@ -18,7 +18,6 @@
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wgwwp"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(1, 0.78152525, 0.23162961, 0.5647059)
 albedo_texture = ExtResource("2_8r6d8")
 texture_filter = 0
@@ -26,14 +25,12 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xj61e"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.7764706, 0.5341499, 0.13586399, 0.7019608)
 albedo_texture = ExtResource("4_1qfjj")
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1qfjj"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.72200006)
 albedo_texture = ExtResource("7_fy57v")
 texture_filter = 0
@@ -41,7 +38,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jsi08"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.587)
 albedo_texture = ExtResource("8_yvvg0")
 texture_filter = 0
@@ -77,7 +73,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_uhrtu"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.84200007)
 albedo_texture = ExtResource("7_1qfjj")
 texture_filter = 0
@@ -85,7 +80,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_778ld"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.9255881, 0.76612836, 0.4834036, 0.87900007)
 albedo_texture = ExtResource("2_178cp")
 texture_filter = 0
@@ -93,7 +87,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_178cp"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.88235295, 0.62457395, 0.28199515, 0.7058824)
 albedo_texture = ExtResource("3_tnvmt")
 texture_filter = 0
@@ -101,7 +94,6 @@ texture_filter = 0
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rksje"]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(0.5647059, 0.36899787, 0.08107907, 0.5137255)
 albedo_texture = ExtResource("4_rksje")
 texture_filter = 0

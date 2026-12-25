@@ -5,7 +5,6 @@
 [resource]
 transparency = 1
 shading_mode = 0
-disable_fog = true
 albedo_color = Color(1.7962414, 1.2435977, 0.710224, 1)
 albedo_texture = ExtResource("1_778ld")
 texture_filter = 0
